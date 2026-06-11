@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — Parameter & Formeln</title>
+  <meta name="description" content="Die Parameterraeume und Formeln der Modelle M0 bis M2, mit Quellen und plausiblen Bereichen." />
+  <meta property="og:title" content="Klimalabor — Parameter & Formeln" />
+  <meta property="og:description" content="Die Parameterraeume und Formeln der Modelle M0 bis M2, mit Quellen und plausiblen Bereichen." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/pools.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    .sub-nav {
+      position: sticky;
+      top: var(--nav-height, 65px);
+      z-index: 30;
+      background: oklch(0.16 0.035 250 / 0.80);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rule);
+      padding: 10px 0;
+      margin: 0 0 30px;
+    }
+    .sub-nav .wrap {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .sub-nav a {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12.5px;
+      color: var(--mute);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+      white-space: nowrap;
+    }
+    .sub-nav a.active,
+    .sub-nav a:hover {
+      color: var(--paper);
+      background: oklch(0.26 0.045 250 / 0.6);
+    }
+    .formula-block {
+      background: var(--night-2);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      color: var(--paper);
+      overflow-x: auto;
+    }
+    .formula-block .diag {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--mute);
+    }
+    .pool-table-wrapper {
+      overflow-x: auto;
+      margin: 16px 0 32px;
+    }
+    .pool-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12px;
+      color: var(--paper-2);
+    }
+    .pool-table th {
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--night-2);
+      white-space: nowrap;
+    }
+    .pool-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--ruleSoft);
+      vertical-align: top;
+    }
+    .pool-table .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tag-p2 {
+      display: inline-block;
+      background: oklch(0.74 0.19 355 / 0.2);
+      color: var(--rose);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+    .source-note {
+      font-size: 11px;
+      color: var(--mute);
+      max-width: 260px;
+    }
+    .section-head {
+      font-family: 'Source Serif 4', serif;
+      font-weight: 500;
+      font-size: 24px;
+      color: var(--paper);
+      margin: 40px 0 12px;
+    }
+    .eyebrow {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 11px;
+      color: var(--mute);
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body data-page="pools">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+      <!-- built by page-pools.js -->
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>775 / 775 Pflichttests</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-pools.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — interaktives Labor</title>
+  <meta name="description" content="Dreh selbst an den Stellschrauben: M0, M1 und M2 rechnen live im Browser. Breitenprofil, Snowball-Kipppunkt und Surrogat. Keine Klimaprognose." />
+  <meta property="og:title" content="Klimalabor — interaktives Labor" />
+  <meta property="og:description" content="Dreh selbst an den Stellschrauben: M0, M1 und M2 rechnen live im Browser. Breitenprofil, Snowball-Kipppunkt und Surrogat. Keine Klimaprognose." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/labor.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    #app { position: relative; z-index: 5; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 56px; }
+    .lab-hero { padding: 140px 0 30px; }
+    .lab-hero .eyebrow { font-family: var(--sans); font-size: 11px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--mute); display: flex; align-items: center; gap: 10px; }
+    .lab-hero .eyebrow .ln { flex: 1; height: 1px; background: var(--rule); }
+    .lab-hero h1 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.1;
+      color: var(--paper); margin: 18px 0 0; }
+    .lab-hero h1 em { font-style: italic; color: var(--ember); }
+    .lab-intro { max-width: 760px; margin-top: 18px; }
+    .body { font-family: var(--sans); font-size: 15.5px; line-height: 1.65; color: var(--paper-2); margin: 0 0 12px; }
+    .lab-section { padding: 40px 0; border-top: 1px solid var(--rule); }
+    .lab-section .eyebrow { font-family: var(--sans); font-size: 11px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--mute); }
+    .lab-section h2 { font-family: var(--serif); font-weight: 500; font-size: 28px; color: var(--paper); margin: 6px 0 14px; }
+    .lab-section h2 em { font-style: italic; color: var(--cyan); }
+    .lab-grid { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: start; margin-top: 22px; }
+    @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--night-2); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 18px 8px; }
+    .panel .ph { font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--mute); margin-bottom: 12px; }
+    .ctrl { margin-bottom: 16px; }
+    .ctrl .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .ctrl label { font-family: var(--sans); font-size: 13px; color: var(--paper); cursor: help; }
+    .ctrl .val { font-family: var(--mono); font-size: 13px; color: var(--ember); white-space: nowrap; }
+    .ctrl .unit { font-family: var(--sans); font-size: 11px; color: var(--mute); }
+    .ctrl input[type=range] { width: 100%; margin: 7px 0 2px; accent-color: var(--ember); }
+    .ctrl .meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--mute-2); }
+    .ctrl .src { font-family: var(--sans); font-size: 10.5px; color: var(--mute-2); }
+    .readouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .ro { background: var(--night-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
+    .ro .k { font-family: var(--sans); font-size: 11px; color: var(--mute); }
+    .ro .v { font-family: var(--mono); font-size: 19px; color: var(--paper); margin-top: 2px; }
+    .ro .v small { font-size: 12px; color: var(--mute); }
+    .plotwrap { background: oklch(0.14 0.03 250 / 0.5); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; }
+    .plotwrap svg { width: 100%; display: block; }
+    .plot-cap { font-family: var(--sans); font-size: 11px; color: var(--mute); margin: 6px 2px 0; }
+    .lab-note { font-family: var(--sans); font-size: 12px; line-height: 1.5; color: var(--paper-2); margin: 10px 2px 0;
+      padding: 8px 11px; border-left: 2px solid var(--cyan); background: oklch(0.20 0.04 250 / 0.28); border-radius: 0 4px 4px 0; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+    .presets button, .lab-btn { font-family: var(--sans); font-size: 12.5px; color: var(--paper);
+      background: var(--night-3); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 13px; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s; }
+    .presets button:hover, .lab-btn:hover { background: var(--night-2); border-color: var(--ember); }
+    .lab-toggle { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 12.5px;
+      color: var(--paper-2); cursor: pointer; user-select: none; margin-top: 4px; }
+    .lab-toggle input { accent-color: var(--rose); }
+    .disclaimer { margin-top: 8px; padding: 12px 16px; border-left: 2px solid var(--ember);
+      font-family: var(--sans); font-size: 13px; color: var(--paper-2); background: oklch(0.20 0.04 250 / 0.3); }
+    .stub { border: 1px dashed var(--rule); border-radius: 8px; padding: 18px; color: var(--mute);
+      font-family: var(--sans); font-size: 13.5px; }
+    details.lesehilfe { margin-top: 14px; border-top: 1px dashed var(--rule); padding-top: 10px; }
+    details.lesehilfe summary { font-family: var(--sans); font-size: 12.5px; color: var(--cyan); cursor: pointer; }
+    details.lesehilfe .reading-help { font-family: var(--sans); font-size: 13px; color: var(--paper-2); margin-top: 8px; }
+    details.lesehilfe .reading-help p { margin: 0 0 8px; line-height: 1.55; }
+    .reading-meta { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+    .warn-strip { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border: 1px solid var(--rose);
+      border-radius: 6px; color: var(--paper-2); font-family: var(--sans); font-size: 13px; }
+  </style>
+</head>
+<body data-page="labor">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+      <section class="lab-hero">
+        <div class="wrap">
+          <div class="eyebrow"><span>Labor · interaktiv</span><span class="ln"></span></div>
+          <h1>Dreh selbst an den <em>Stellschrauben</em> — und sieh dem Klima beim Reagieren zu.</h1>
+          <div class="lab-intro">
+            <p class="body expert-only"><b>So benutzt du das Labor.</b> Jeder Regler steuert einen physikalischen Parameter der Modelle M0 (0D) und M1 (1D). Die Modelle rechnen <b>live im Browser</b> bei jeder Reglerbewegung — M0 als geschlossene Formel, M1 als echter Solver (impliziter Euler, 65 Breitenpunkte). Links stellst du ein, rechts erscheint sofort das Ergebnis: für M0 die Zeitkurve ΔT(t), für M1 das Breitenprofil T(φ) samt Kennzahlen (T_glob, Äquator-Pol-Gradient, Polar-Amplifikation, Eislinie). Die P0-Referenz ist auf jeder Skala markiert; der Default-Bereich ist die plausible P1-Spanne. Mit „Stresstest entsperren" weitest du die Grenzen — dort wird auch der Snowball-Kipppunkt erreichbar.</p>
+            <p class="body simple-only"><b>So benutzt du das Labor.</b> Jeder Schieberegler verändert eine Stellschraube der Klimamodelle M0 und M1. Die Modelle rechnen sofort im Browser mit — du schiebst links, und rechts ändert sich das Bild in Echtzeit. Bei M0 siehst du, wie die Temperatur über die Zeit auf mehr CO₂ reagiert; bei M1 siehst du die Temperatur vom Äquator bis zum Pol und ein paar Kennzahlen dazu. Der kleine Strich auf jeder Skala ist der Standardwert. Mit „Stresstest entsperren" darfst du extremere Werte einstellen — dann lässt sich sogar der Kipppunkt zum „Schneeball"-Zustand auslösen.</p>
+          </div>
+          <div class="presets" id="presets" aria-label="Voreinstellungen"></div>
+        </div>
+      </section>
+
+      <section class="lab-section" id="lab-m0">
+        <div class="wrap">
+          <div class="eyebrow">§ M0 · 0D-Feedback-EBM</div>
+          <h2>M0 — eine <em>geschlossene Formel</em> für die globale Mitteltemperatur.</h2>
+          <p class="body expert-only">M0 ist analytisch lösbar: Bei konstantem Forcing F gilt ΔT(t) = (F/λ)·(1 − e^(−t/τ)) mit der Gleichgewichtssensitivität ECS = ΔF₂ₓ/λ und der Zeitkonstante τ = C/λ. Das CO₂-Forcing folgt der logarithmischen Myhre-Beziehung F = ΔF₂ₓ·log₂(CO₂/CO₂_ref). Reine Arithmetik — die Kurve ist exakt, keine numerische Näherung.</p>
+          <p class="body simple-only">M0 ist das einfachste Modell: Es fasst die ganze Erde zu einem Punkt zusammen und rechnet mit einer einzigen Formel. Es zeigt, wie warm es am Ende wird (ECS) und wie schnell (τ). Mehr CO₂ wirkt logarithmisch — die ersten Tonnen heizen stärker als die letzten.</p>
+          <div class="lab-grid">
+            <div>
+              <div class="panel"><div class="ph">Regler · M0</div><div id="m0-controls"></div></div>
+              <label class="lab-toggle" style="margin-top:10px;"><input type="checkbox" id="m0-ramp"> Forcing als Rampe statt Sprung</label>
+            </div>
+            <div>
+              <div class="plotwrap"><svg id="m0-plot" viewBox="0 0 760 320" preserveAspectRatio="xMidYMid meet"></svg></div>
+              <div class="plot-cap">Transiente Reaktion ΔT(t) auf das eingestellte CO₂-Forcing · Live-Modellausgabe, keine Klimaprognose.</div>
+              <div class="readouts" id="m0-readouts"></div>
+              <details class="lesehilfe"><summary>So liest du diesen Plot</summary><div id="m0-lese"></div></details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section" id="lab-m1">
+        <div class="wrap">
+          <div class="eyebrow">§ M1 · 1D-latitudinales EBM</div>
+          <h2>M1 — Temperatur über die <em>Breite</em>, mit echtem Eis-Albedo-Kipppunkt.</h2>
+          <p class="body expert-only">M1 löst die Energiebilanz auf 65 Breitenpunkten (x = sin φ) mit meridionaler Diffusion, langwelliger Dämpfung A + B·T und glatter tanh-Eis-Albedo — impliziter Euler, tridiagonaler Schritt, live. Sinkt S₀ oder steigt die Eis-Albedo, wandert die Eislinie äquatorwärts; jenseits einer Schwelle kippt das Modell schlagartig in den vereisten Schneeball-Zustand (Bifurkation). Dieser Solver ist ein exakter Port des Backend-Solvers — er reproduziert die Export-Referenzwerte M1_P0 (T_glob 16.08 °C, Gradient 31.73 K) bis auf die letzte Stelle.</p>
+          <p class="body simple-only">M1 löst die Erde in Breitengrade auf — vom Äquator bis zu den Polen. Es zeigt, wie die Wärme nach Norden und Süden wandert und wo Eis liegt. Drehst du die Sonne herunter oder machst das Eis heller, rutscht die Eisgrenze Richtung Äquator — und ab einem bestimmten Punkt kippt die ganze Erde in einen gefrorenen „Schneeball". Dieser Rechner ist eine exakte Kopie des großen Modells und trifft dessen Referenzwerte genau.</p>
+          <label class="lab-toggle"><input type="checkbox" id="m1-stress"> Stresstest (P2) entsperren — weitet die Reglergrenzen über den plausiblen Bereich hinaus (illustrativ, keine Prognose)</label>
+          <div class="lab-grid">
+            <div>
+              <div class="panel"><div class="ph">Regler · M1</div><div id="m1-controls"></div></div>
+            </div>
+            <div>
+              <div class="plotwrap"><svg id="m1-plot" viewBox="0 0 760 340" preserveAspectRatio="xMidYMid meet"></svg></div>
+              <div class="plot-cap">Breitenprofil T(φ) im Gleichgewicht der eingestellten Parameter · Eislinie markiert · Live-Modellausgabe, keine Klimaprognose.</div>
+              <div class="readouts" id="m1-readouts"></div>
+              <div class="lab-note" id="m1-ice-note"></div>
+              <details class="lesehilfe"><summary>So liest du diesen Plot</summary><div id="m1-lese"></div></details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section" id="lab-m2">
+        <div class="wrap">
+          <div class="eyebrow">§ M2 · TransEBM-Surrogat</div>
+          <h2>M2 — das validierte <em>Surrogat</em> für die Skalare.</h2>
+          <p class="body expert-only">Den vollen 2D-Löser portieren wir nicht in den Browser. Stattdessen wertet das Labor das out-of-sample validierte Ridge-<b class="gl-surrogat">Surrogat</b> für M2_P1_broad live aus (nur die Skalare T_glob, ΔT, Gradient, σ²). Das echte Temperaturfeld bleibt der vorberechnete Field-Viewer auf der M2-Seite.</p>
+          <p class="body simple-only">Das große 2D-Modell M2 ist zu aufwendig fürs Live-Rechnen im Browser. Darum nutzt das Labor hier ein schnelles, geprüftes <b class="gl-surrogat">Ersatzmodell</b>, das nur Kennzahlen liefert — keine Karte. Die echten Karten findest du auf der M2-Seite.</p>
+          <p class="body expert-only">Bewege jeden Treiber in Standardabweichungen (σ) um seinen Mittelwert im trainierten LHS-Bereich (±2σ). Das Surrogat sagt die vier Skalare linear voraus: ŷ = Mittel + Σ (Koeffizient · σ) · z. Koeffizienten und Mittelwerte stammen aus dem Export (M2_P1_broad); die Felder bleiben der M2-Seite vorbehalten.</p>
+          <p class="body simple-only">Schiebe jeden Treiber in „Standard-Schritten" (σ) um seinen Mittelwert. Das Ersatzmodell rechnet daraus sofort die vier Kennzahlen aus — schnell und geprüft, aber nur Zahlen, keine Karte.</p>
+          <div class="stub" id="m2-stub" hidden>M2-Surrogat nicht verfügbar (Export-Daten fehlen) — die echten M2-Ergebnisse und Felder stehen auf der <a href="/m2.html" style="color:var(--cyan);">M2-Seite</a>.</div>
+          <div class="lab-grid" id="m2-panel" hidden>
+            <div><div class="panel"><div class="ph">σ-Regler · M2-Surrogat</div><div id="m2-controls"></div></div></div>
+            <div>
+              <div class="readouts" id="m2-readouts"></div>
+              <div class="plotwrap" style="margin-top:14px;"><svg id="m2-plot" viewBox="0 0 760 210" preserveAspectRatio="xMidYMid meet"></svg></div>
+              <div class="plot-cap">Beitrag jedes Treibers zum T_glob-Surrogat · ember = wärmer, cyan = kühler. B_damping dominiert.</div>
+              <div class="plotwrap" style="margin-top:16px;"><img src="/figures/M2_P1_broad__sample_0000.png" alt="M2_P1_broad — vorberechnetes 2D-Temperaturfeld (TransEBM, ein repräsentatives Sample)" style="width:100%;display:block;border-radius:6px;"></div>
+              <div class="plot-cap"><b>Das Surrogat liefert keine Karte</b> — nur die Skalare oben. Hier das echte, vorberechnete 2D-Feld (TransEBM · M2_P1_broad · ein Sample, Flächenmittel ≈ 12,7 °C): die räumliche Auflösung (Breite × Länge), die das Surrogat NICHT live erzeugen kann. Alle M2-Felder stehen auf der <a href="/m2.html" style="color:var(--cyan);">M2-Seite</a>.</div>
+              <details class="lesehilfe"><summary>So liest du das Surrogat</summary><div id="m2-lese"></div></details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-section">
+        <div class="wrap">
+          <div class="disclaimer">◇ Alle Kurven und Zahlen hier sind <b>Live-Modellausgaben</b> der vereinfachten Modelle M0/M1 — keine Klimaprognose. Der entsperrte Stresstest-Bereich (P2) enthält bewusst extreme Werte und ist kein realistisches Szenario.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>Labor · M0 + M1 + M2 live</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-labor.js"></script>
+</body>
+</html>

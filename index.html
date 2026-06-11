@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — Interaktive Energiebilanz-Klimamodelle</title>
+  <meta name="description" content="Interaktives Klimalabor: die Energiebilanzmodelle M0 bis M2 selbst bedienen, Sensitivitaeten und Kipppunkte verstehen. Keine Klimaprognose." />
+  <meta property="og:title" content="Klimalabor — Interaktive Energiebilanz-Klimamodelle" />
+  <meta property="og:description" content="Interaktives Klimalabor: die Energiebilanzmodelle M0 bis M2 selbst bedienen, Sensitivitaeten und Kipppunkte verstehen. Keine Klimaprognose." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+  <style>
+    .hero-visual {
+      display: grid;
+      place-items: center;
+      height: 200px;
+      opacity: 0.8;
+      margin-top: 24px;
+    }
+    .hero-visual svg { width: 100%; height: 100%; }
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--paper);
+      background: oklch(0.22 0.04 250 / 0.6);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .tile:hover {
+      background: oklch(0.30 0.05 250 / 0.7);
+      transform: translateY(-2px);
+      border-color: var(--ember);
+    }
+    .mcard a.card-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+      color: var(--ember);
+      text-decoration: none;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 6px 14px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .mcard a.card-link:hover {
+      background: var(--ember);
+      color: var(--night);
+    }
+  </style>
+</head>
+<body data-page="index">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="wrap">
+          <span class="stamp"><span class="pulse"></span>Offene Klimamodell-Pipeline · v0.4</span>
+          <h1>Klimamodelle verstehen, <em>nicht nur lesen</em></h1>
+          <p class="expert-only lead">Die ZQS-Klimamodell-Pipeline zeigt mit einfachen Modellen, wie Klimavorhersagen von wenigen zentralen Parametern abhängen. KI hilft als Sparring-Partner beim Entwickeln, Prüfen und Kommunizieren — offen und transparent.</p>
+          <p class="simple-only">Diese Seite zeigt, wie einfache Klimamodelle funktionieren — von einer einzigen Temperatur-Zahl über ein Äquator-Pol-Profil bis zur Wärme-Landkarte. Es ist keine Klimavorhersage, sondern ein Werkzeug zum Verstehen: Wie stark hängen die Ergebnisse davon ab, welche Annahmen man trifft?</p>
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <radialGradient id="landingG" cx="0.4" cy="0.35" r="0.6">
+                  <stop offset="0%" stop-color="oklch(1 0.02 95)"/>
+                  <stop offset="40%" stop-color="oklch(0.85 0.17 60)"/>
+                  <stop offset="100%" stop-color="oklch(0.45 0.15 30)"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="72" fill="url(#landingG)" opacity="0.9"/>
+              <circle cx="100" cy="100" r="72" fill="none" stroke="oklch(0.7 0.12 50 / 0.5)" stroke-width="1"/>
+              <g opacity="0.2" stroke="oklch(0.9 0.05 80)" stroke-width="0.6" fill="none">
+                <ellipse cx="100" cy="100" rx="72" ry="18"/>
+                <ellipse cx="100" cy="100" rx="72" ry="36"/>
+                <ellipse cx="100" cy="100" rx="72" ry="54"/>
+                <line x1="100" y1="28" x2="100" y2="172"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Was ist das? -->
+      <section class="block" style="padding-top: 48px;">
+        <div class="wrap narrow">
+          <h2 class="head">Was ist das?</h2>
+          <p class="body expert-only">Drei physikalisch einfache Klimamodelle — von der globalen Mitteltemperatur bis zur flächigen Erwärmung — werden in einer offenen Pipeline zusammengeführt. Die Seite ist ein Lernwerkzeug: Sie zeigt nicht, wie das Klima wird, sondern wie stark sich Aussagen ändern, wenn man Eingangsparameter variiert.</p>
+          <p class="body simple-only">Drei einfache Klimamodelle — von einer einzigen Temperatur-Zahl bis zur flächigen Erwärmung — laufen hier in einer offenen Pipeline zusammen. Es ist ein Lernwerkzeug: Es zeigt nicht, wie das Klima wird, sondern wie stark sich die Aussagen ändern, wenn man an den Annahmen dreht.</p>
+        </div>
+      </section>
+
+      <!-- Modell-Teaser -->
+      <section class="block">
+        <div class="wrap">
+          <h2 class="head">Drei Modelle, ein Maßstab</h2>
+          <div class="models" style="margin-top: 40px;">
+            <!-- M0 -->
+            <div class="mcard">
+              <div class="visual">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="38" fill="oklch(0.65 0.18 50 / 0.8)" filter="drop-shadow(0 0 12px oklch(0.7 0.18 45 / 0.6))"/>
+                  <circle cx="60" cy="60" r="38" fill="none" stroke="oklch(0.85 0.10 60)" stroke-width="0.6"/>
+                  <text x="60" y="66" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="oklch(0.18 0.04 250)" font-weight="600">ΔT</text>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M0 · 0D</span><span class="tag">live</span></div>
+              <h3>Eine Zahl für die <em>ganze Erde</em></h3>
+              <p class="expert-only">Die globale Mitteltemperatur als Antwort auf CO₂ — analytisch lösbar, direkt im Browser.</p>
+              <p class="simple-only">Die ganze Erde als eine einzige Temperatur-Zahl.</p>
+              <a class="card-link" href="/m0.html">M0 ansehen →</a>
+            </div>
+            <!-- M1 -->
+            <div class="mcard">
+              <div class="visual">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="m1gLanding" x1="0" x2="1">
+                      <stop offset="0%" stop-color="oklch(0.5 0.16 250)"/>
+                      <stop offset="35%" stop-color="oklch(0.7 0.10 220)"/>
+                      <stop offset="65%" stop-color="oklch(0.75 0.14 60)"/>
+                      <stop offset="100%" stop-color="oklch(0.5 0.16 30)"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="url(#m1gLanding)" stroke-width="2" fill="none">
+                    <line x1="20" y1="35" x2="100" y2="35"/>
+                    <line x1="20" y1="55" x2="100" y2="55"/>
+                    <line x1="20" y1="75" x2="100" y2="75"/>
+                    <line x1="20" y1="95" x2="100" y2="95"/>
+                  </g>
+                  <path d="M 20 45 Q 60 100 100 45" fill="none" stroke="oklch(0.95 0.05 60)" stroke-width="2" filter="drop-shadow(0 0 6px oklch(0.7 0.18 45 / 0.5))"/>
+                  <line x1="20" y1="20" x2="20" y2="100" stroke="oklch(0.55 0.04 240)" stroke-width="0.6"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M1 · 1D</span><span class="tag">live</span></div>
+              <h3>Vom Äquator bis zum <em>Pol</em></h3>
+              <p class="expert-only">Temperaturprofile entlang der Breitengrade — Diffusion und Eis-Albedo werden sichtbar.</p>
+              <p class="simple-only">Vom Äquator bis zum Pol — wo wird es wie warm?</p>
+              <a class="card-link" href="/m1.html">M1 ansehen →</a>
+            </div>
+            <!-- M2 -->
+            <div class="mcard">
+              <div class="visual">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="m2gLanding" cx="0.5" cy="0.5" r="0.55">
+                      <stop offset="0%" stop-color="oklch(0.8 0.16 60)" stop-opacity="0.7"/>
+                      <stop offset="100%" stop-color="oklch(0.3 0.10 260 / 0)"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="48" fill="url(#m2gLanding)" filter="drop-shadow(0 0 10px oklch(0.6 0.16 50 / 0.5))"/>
+                  <g fill="none" stroke="oklch(0.95 0.02 80 / 0.3)" stroke-width="0.4">
+                    <ellipse cx="60" cy="60" rx="48" ry="14"/>
+                    <ellipse cx="60" cy="60" rx="48" ry="32"/>
+                    <ellipse cx="60" cy="60" rx="48" ry="46"/>
+                    <ellipse cx="60" cy="60" rx="14" ry="48"/>
+                    <ellipse cx="60" cy="60" rx="32" ry="48"/>
+                    <line x1="60" y1="12" x2="60" y2="108"/>
+                  </g>
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="oklch(0.7 0.12 50 / 0.5)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M2 · 2D</span><span class="tag off">offline</span></div>
+              <h3>Ein Feld auf der <em>Karte</em></h3>
+              <p class="expert-only">TransEBM v1.0 zeigt räumliche Erwärmungsmuster — eingebettet als Vergleichsgröße.</p>
+              <p class="simple-only">Eine Wärme-Landkarte der Erwärmung.</p>
+              <a class="card-link" href="/m2.html">M2 ansehen →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Einstiegs-Kacheln -->
+      <section class="block">
+        <div class="wrap">
+          <h2 class="head">Erkunden</h2>
+          <div class="tile-grid">
+            <a class="tile" href="/grundlagen.html">Die Grundlagen</a>
+            <a class="tile" href="/ergebnisse.html">Ergebnisse & Diskussion</a>
+            <a class="tile" href="/glossar.html">Glossar</a>
+            <a class="tile" href="/quellen.html">Quellen</a>
+            <a class="tile" href="/pools.html">Pools & Formeln</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disclaimer -->
+      <section class="block">
+        <div class="wrap">
+          <div class="warn-strip">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>Keine Klimaprognose.</b><small>Diese Seite ist ein Lernwerkzeug. Die gezeigten Modelle sind stark vereinfacht — sie eignen sich nicht als Vorhersage der zukünftigen Klimaentwicklung.</small></p>
+            <p class="t simple-only"><b>Keine Klimavorhersage.</b><small>Diese Seite ist ein Lernprojekt. Die Modelle sind stark vereinfacht — sie taugen nicht als Vorhersage, wie sich das Klima wirklich entwickelt.</small></p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>775 / 775 Pflichttests</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-index.js"></script>
+</body>
+</html>

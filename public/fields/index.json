@@ -1,0 +1,173 @@
+[
+  {
+    "model": "M2",
+    "manifest_id": "M2_P0",
+    "sample": "0000",
+    "png": "/figures/M2_P0__sample_0000.png",
+    "json": "/fields/M2_P0__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P0 – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P1",
+    "sample": "0000",
+    "png": "/figures/M2_P1__sample_0000.png",
+    "json": "/fields/M2_P1__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P1 – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P1_broad",
+    "sample": "0000",
+    "png": "/figures/M2_P1_broad__sample_0000.png",
+    "json": "/fields/M2_P1_broad__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P1_broad – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P2",
+    "sample": "0000",
+    "png": "/figures/M2_P2__sample_0000.png",
+    "json": "/fields/M2_P2__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P2 – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P2_orig",
+    "sample": "0000",
+    "png": "/figures/M2_P2_orig__sample_0000.png",
+    "json": "/fields/M2_P2_orig__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P2_orig – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P2_ice_ebm",
+    "sample": "0000",
+    "png": "/figures/M2_P2_ice_ebm__sample_0000.png",
+    "json": "/fields/M2_P2_ice_ebm__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P2_ice_ebm – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P2_co2_response",
+    "sample": "0000",
+    "png": "/figures/M2_P2_co2_response__sample_0000.png",
+    "json": "/fields/M2_P2_co2_response__sample_0000.json",
+    "kind": "2d",
+    "title": "M2_P2_co2_response – sample 0000 · TransEBM"
+  },
+  {
+    "model": "M2",
+    "manifest_id": "M2_P2_co2_response",
+    "sample": "0014",
+    "png": "/figures/M2_P2_co2_response__sample_0014.png",
+    "json": "/fields/M2_P2_co2_response__sample_0014.json",
+    "kind": "2d",
+    "title": "M2_P2_co2_response – sample 0014 · TransEBM"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P0",
+    "sample": "0000",
+    "png": "/figures/M1_P0__sample_0000.png",
+    "json": "/fields/M1_P0__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P0 – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P1",
+    "sample": "0000",
+    "png": "/figures/M1_P1__sample_0000.png",
+    "json": "/fields/M1_P1__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P1 – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P1_broad",
+    "sample": "0000",
+    "png": "/figures/M1_P1_broad__sample_0000.png",
+    "json": "/fields/M1_P1_broad__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P1_broad – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2",
+    "sample": "0000",
+    "png": "/figures/M1_P2__sample_0000.png",
+    "json": "/fields/M1_P2__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P2 – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_aerosol",
+    "sample": "0000",
+    "png": "/figures/M1_P2_aerosol__sample_0000.png",
+    "json": "/fields/M1_P2_aerosol__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P2_aerosol – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_variable_D",
+    "sample": "0000",
+    "png": "/figures/M1_P2_variable_D__sample_0000.png",
+    "json": "/fields/M1_P2_variable_D__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P2_variable_D – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_co2_response",
+    "sample": "0000",
+    "png": "/figures/M1_P2_co2_response__sample_0000.png",
+    "json": "/fields/M1_P2_co2_response__sample_0000.json",
+    "kind": "1d",
+    "title": "M1_P2_co2_response – sample 0000 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_budyko",
+    "sample": "0300",
+    "png": "/figures/M1_P2_budyko__sample_0300.png",
+    "json": "/fields/M1_P2_budyko__sample_0300.json",
+    "kind": "1d",
+    "title": "M1_P2_budyko – sample 0300 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_sellers",
+    "sample": "0300",
+    "png": "/figures/M1_P2_sellers__sample_0300.png",
+    "json": "/fields/M1_P2_sellers__sample_0300.json",
+    "kind": "1d",
+    "title": "M1_P2_sellers – sample 0300 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_hard_ice",
+    "sample": "0300",
+    "png": "/figures/M1_P2_hard_ice__sample_0300.png",
+    "json": "/fields/M1_P2_hard_ice__sample_0300.json",
+    "kind": "1d",
+    "title": "M1_P2_hard_ice – sample 0300 · M1 1D"
+  },
+  {
+    "model": "M1",
+    "manifest_id": "M1_P2_snow3",
+    "sample": "0143",
+    "png": "/figures/M1_P2_snow3__sample_0143.png",
+    "json": "/fields/M1_P2_snow3__sample_0143.json",
+    "kind": "1d",
+    "title": "M1_P2_snow3 – sample 0143 · M1 1D"
+  }
+]

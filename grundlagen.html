@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — Grundlagen & Methodik</title>
+  <meta name="description" content="Die Physik hinter den Modellen: Energiebilanz, Monte-Carlo, Sensitivitaetsanalyse und Surrogat-Validierung." />
+  <meta property="og:title" content="Klimalabor — Grundlagen & Methodik" />
+  <meta property="og:description" content="Die Physik hinter den Modellen: Energiebilanz, Monte-Carlo, Sensitivitaetsanalyse und Surrogat-Validierung." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/grundlagen.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+</head>
+<body data-page="grundlagen">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+      <style>
+        html { scroll-behavior: smooth; }
+        .sub-nav {
+          position: sticky;
+          top: var(--nav-height, 65px);
+          z-index: 30;
+          background: oklch(0.16 0.035 250 / 0.80);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          border-bottom: 1px solid var(--rule);
+          padding: 10px 0;
+          margin: 0 0 30px;
+        }
+        .sub-nav .wrap {
+          display: flex;
+          gap: 24px;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .sub-nav a {
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 12.5px;
+          color: var(--mute);
+          text-decoration: none;
+          padding: 4px 10px;
+          border-radius: 4px;
+          transition: color 0.2s, background 0.2s;
+          white-space: nowrap;
+        }
+        .sub-nav a.active,
+        .sub-nav a:hover {
+          color: var(--paper);
+          background: oklch(0.26 0.045 250 / 0.6);
+        }
+        .glossary dt {
+          font-family: 'Source Serif 4', serif;
+          font-weight: 500;
+          font-size: 18px;
+          color: var(--paper);
+          margin-top: 24px;
+        }
+        .glossary dd {
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 13px;
+          line-height: 1.6;
+          color: var(--paper-2);
+          margin: 6px 0 0 0;
+          max-width: 60ch;
+        }
+        .visual-sm {
+          display: grid;
+          place-items: center;
+          height: 140px;
+          opacity: 0.9;
+        }
+        .visual-sm svg { width: 100%; height: 100%; }
+      </style>
+
+      <!-- Hero -->
+      <section class="hero" id="hero">
+        <div class="wrap">
+          <span class="stamp"><span class="pulse"></span>Didaktik</span>
+          <h1>Die Grundlagen</h1>
+          <p class="lead">Die Klima‑Pipeline der ZQS baut auf physikalischen Gleichungen, mathematischen Methoden und didaktisch aufbereiteten Konzepten. Diese Seite erklärt die zentralen Bausteine — von der Energiebilanz über die Modelltreppe bis zum Glossar.</p>
+        </div>
+      </section>
+
+      <nav class="sub-nav" id="toc">
+        <div class="wrap">
+          <a href="#energiebilanz">Energiebilanz</a>
+          <a href="#modelltreppe">Modelltreppe</a>
+          <a href="#parameterraeume">Parameterräume</a>
+          <a href="#lesehilfe">Diagramme lesen</a>
+          <a href="#glossar">Glossar</a>
+        </div>
+      </nav>
+
+      <!-- Energiebilanz -->
+      <section class="block" id="energiebilanz" data-section="energiebilanz">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 01</span> Energiebilanz <span class="ln"></span></div>
+          <h2 class="head">Die zentrale Gleichung:<br><em>C·dΔT/dt = F − λ·ΔT</em></h2>
+          <p class="body expert-only">Das einfachste physikalische Klimamodell, das 0D‑Feedback‑EBM (M0), fragt: <em>Wie ändert sich die globale Mitteltemperatur, wenn das Strahlungsgleichgewicht der Erde gestört wird?</em> Die Antwort steckt in einer gewöhnlichen Differentialgleichung erster Ordnung — sie gilt für den globalen Mittelwert, ist aber der Ausgangspunkt für alle komplexeren Modelle der Pipeline.</p>
+          <p class="body simple-only">Das Klima ist wie eine Badewanne: Die Sonne füllt Energie ein, die Wärmeabstrahlung ins All lässt sie ab. Steht der Wasserpegel still, herrscht Gleichgewicht. Mehr CO₂ verkleinert den Abfluss — der Pegel (die Temperatur) steigt so lange, bis Zufluss und Abfluss wieder zusammenpassen.</p>
+
+          <div class="eq">
+            <span class="label">M0 · Energiebilanz</span>
+            <span>C · dΔT⁄dt &nbsp;=&nbsp; F(t) <em>−</em> λ · ΔT</span>
+          </div>
+
+          <div class="anno">
+            <div class="term">λ</div>
+            <div class="txt expert-only"><b>Rückkopplungsstärke.</b> Ein einziger Parameter, der alle physikalischen Rückkopplungen zusammenfasst (Wasserdampf, Wolken, Eis-Albedo, Temperaturprofil). Ein größeres λ bedeutet ein stärker dämpfendes System. Die Literatur gibt plausible Werte zwischen 0.8 und 2.2 W m⁻² K⁻¹ an.</div>
+            <div class="txt simple-only"><b>Wie stark die Erde gegenregelt.</b> Diese eine Zahl fasst alle Rückkopplungen zusammen (Wasserdampf, Wolken, Eis). Je größer sie ist, desto stärker bremst das System die Erwärmung.</div>
+
+            <div class="term">C</div>
+            <div class="txt expert-only"><b>Wärmekapazität.</b> Gibt an, wie viel Energie die Erde aufnehmen muss, um sich um 1 K zu erwärmen. Im Wesentlichen bestimmt durch die ozeanische Deckschicht. Die Referenz liegt bei etwa 8.4 · 10⁸ J m⁻² K⁻¹.</div>
+            <div class="txt simple-only"><b>Wie viel Wärme die Erde zwischenspeichert</b> — vor allem im Ozean. Bestimmt, wie schnell sich die Temperatur ändert, nicht wie weit.</div>
+
+            <div class="term">F(t)</div>
+            <div class="txt expert-only"><b>Strahlungsantrieb.</b> Die externe Störung des Strahlungshaushalts — etwa durch zusätzliches CO₂. Bei einer Verdopplung der vorindustriellen CO₂‑Konzentration beträgt das instantane Forcing rund 3.71 W m⁻². F(t) kann sprunghaft oder als zeitlicher Verlauf vorgegeben werden.</div>
+            <div class="txt simple-only"><b>Der Anstoß von außen</b> — etwa zusätzliches CO₂, das die Wärmebilanz stört. Man kann ihn schlagartig oder allmählich vorgeben.</div>
+          </div>
+
+          <div class="diag-row" style="margin-top: 24px;">
+            <div class="diag-card">
+              <div class="k">ECS (Referenzbeispiel)</div>
+              <div class="v">≈ 2.9<sub>K</sub></div>
+              <div class="nb">Gleichgewichtssensitivität bei 2×CO₂ · F ⁄ λ</div>
+            </div>
+            <div class="diag-card">
+              <div class="k">τ (Referenzbeispiel)</div>
+              <div class="v">≈ 21<sub>Jahre</sub></div>
+              <div class="nb">Zeitkonstante der Anpassung · C ⁄ λ</div>
+            </div>
+          </div>
+          <p class="body expert-only" style="margin-top: 18px; font-size: 16px;">Diese beiden Größen — ECS und τ — folgen direkt aus λ und C. Sie sind keine getrennte Parameter, sondern <em>diagnostische Kenngrößen</em> des Modells. In den Ergebnisansichten der Pipeline tauchen sie als zentrale Zusammenfassung jedes Laufs auf.</p>
+          <p class="body simple-only" style="margin-top: 18px; font-size: 16px;">Die beiden Kennzahlen — wie warm es am Ende wird und wie lange es dauert — sind keine eigenen Regler. Sie ergeben sich zwangsläufig aus den zwei Grundgrößen. In den Ergebnissen tauchen sie als Zusammenfassung jedes Laufs auf.</p>
+        </div>
+      </section>
+
+      <!-- Modelltreppe -->
+      <section class="block" id="modelltreppe" data-section="modelltreppe">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 02</span> Modelldiversität <span class="ln"></span></div>
+          <h2 class="head">Vom Punkt zur Karte — <em>M0, M1, M2</em></h2>
+          <p class="body expert-only">Die drei Modelle der Pipeline unterscheiden sich in ihrer räumlichen Auflösung, teilen aber dieselbe physikalische Grundidee. Sie sind keine Konkurrenten, sondern eine <b>aufeinander aufbauende Werkzeugkette</b> — jedes beleuchtet einen anderen Aspekt der Unsicherheit.</p>
+          <p class="body simple-only">Drei Modelle, drei Auflösungen: M0 ist ein einzelner Punkt (die ganze Erde als eine Zahl), M1 ein Streifen vom Äquator zum Pol, M2 eine ganze Landkarte. Jede Stufe zeigt mehr Details — und braucht mehr Annahmen.</p>
+
+          <div class="models" style="margin-top: 40px;">
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="40" fill="oklch(0.65 0.18 50 / 0.8)" filter="drop-shadow(0 0 14px oklch(0.7 0.18 45 / 0.7))"/>
+                  <circle cx="60" cy="60" r="40" fill="none" stroke="oklch(0.85 0.10 60)" stroke-width="0.8"/>
+                  <text x="60" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="14" fill="oklch(0.18 0.04 250)" font-weight="600">ΔT</text>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M0 · 0D</span><span class="tag">live</span></div>
+              <h3>Ein Wert<br>für die <em>ganze Erde</em></h3>
+              <p>0D‑Modell: Eine einzige Mitteltemperatur — nur eine Funktion der Zeit. Analytisch lösbar, dient als schnellster Test für neue Parametrisierungen.</p>
+              <div class="out">Ausgabe<b>ΔT(t) bei zusätzlichem CO₂</b></div>
+            </div>
+
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <linearGradient id="m1g" x1="0" x2="1">
+                      <stop offset="0%" stop-color="oklch(0.5 0.16 250)"/>
+                      <stop offset="35%" stop-color="oklch(0.7 0.10 220)"/>
+                      <stop offset="65%" stop-color="oklch(0.75 0.14 60)"/>
+                      <stop offset="100%" stop-color="oklch(0.5 0.16 30)"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="url(#m1g)" stroke-width="2.5" fill="none">
+                    <line x1="20" y1="30" x2="100" y2="30"/>
+                    <line x1="20" y1="50" x2="100" y2="50"/>
+                    <line x1="20" y1="70" x2="100" y2="70"/>
+                    <line x1="20" y1="90" x2="100" y2="90"/>
+                  </g>
+                  <path d="M 20 40 Q 60 100 100 40" fill="none" stroke="oklch(0.95 0.05 60)" stroke-width="2" filter="drop-shadow(0 0 6px oklch(0.7 0.18 45 / 0.6))"/>
+                  <line x1="20" y1="20" x2="20" y2="100" stroke="oklch(0.55 0.04 240)" stroke-width="0.6"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M1 · 1D</span><span class="tag">live</span></div>
+              <h3>Vom Äquator<br>bis zum <em>Pol</em></h3>
+              <p>Ein Breitenprofil: Temperaturen verteilen sich durch meridionale Diffusion. Eis‑Albedo‑Rückkopplung und der Äquator‑Pol‑Gradient werden sichtbar.</p>
+              <div class="out">Ausgabe<b>T(Breite), Eisgrenze, OLR(Breite)</b></div>
+            </div>
+
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <radialGradient id="m2g" cx="0.5" cy="0.5" r="0.55">
+                      <stop offset="0%" stop-color="oklch(0.8 0.16 60)" stop-opacity="0.7"/>
+                      <stop offset="50%" stop-color="oklch(0.45 0.15 230)" stop-opacity="0.4"/>
+                      <stop offset="100%" stop-color="oklch(0.3 0.10 260 / 0)"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="48" fill="url(#m2g)" filter="drop-shadow(0 0 12px oklch(0.6 0.16 50 / 0.5))"/>
+                  <g fill="none" stroke="oklch(0.95 0.02 80 / 0.25)" stroke-width="0.4">
+                    <ellipse cx="60" cy="60" rx="48" ry="16"/>
+                    <ellipse cx="60" cy="60" rx="48" ry="32"/>
+                    <ellipse cx="60" cy="60" rx="48" ry="46"/>
+                    <ellipse cx="60" cy="60" rx="16" ry="48"/>
+                    <ellipse cx="60" cy="60" rx="32" ry="48"/>
+                    <line x1="60" y1="12" x2="60" y2="108"/>
+                  </g>
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="oklch(0.7 0.12 50 / 0.5)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M2 · 2D</span><span class="tag off">offline</span></div>
+              <h3>Ein <em>Vergleichsfeld</em><br>auf der Karte</h3>
+              <p>TransEBM v1.0 (Ziegler &amp; Rehfeld 2021): Ein geographisches 2D‑Feld der Temperaturänderung. Zeigt regionale Muster und Polar‑Amplifikation.</p>
+              <div class="out">Ausgabe<b>ΔT(Breite, Länge), Zonalmittel</b></div>
+            </div>
+          </div>
+
+          <p class="body expert-only" style="margin-top: 32px;">Jedes Modell hat seine eigene Stärke: M0 erlaubt rasche analytische Durchdringung, M1 macht meridionale Umverteilung sichtbar, M2 liefert eine räumliche Vergleichskarte. Die Pipeline verwendet alle drei Seite an Seite — die Ergebnisse werden stets mit der zugehörigen <b>Manifest-ID</b> ausgewiesen.</p>
+          <p class="body simple-only" style="margin-top: 32px;">Jedes Modell hat seine Stärke: M0 ist blitzschnell, M1 zeigt die Verteilung vom Äquator zum Pol, M2 liefert die Landkarte. Die Pipeline nutzt alle drei nebeneinander — jedes Ergebnis trägt seine Kennung (Manifest-ID).</p>
+        </div>
+      </section>
+
+      <!-- Parameterräume -->
+      <section class="block" id="parameterraeume" data-section="parameterraeume">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 03</span> Drei Räume <span class="ln"></span></div>
+          <h2 class="head">Referenz, Unsicherheit, Stresstest — <em>P0, P1, P2</em></h2>
+          <p class="body expert-only">Jeder Modelllauf auf dieser Seite trägt eine Raum‑Marke. Sie sagt nicht, wie genau ein Ergebnis ist — sondern <em>wie es gelesen werden soll</em>. Diese Konvention durchzieht die gesamte Pipeline.</p>
+          <p class="body simple-only">Niemand kennt die Klimaparameter exakt. Statt einer einzigen Rechnung würfelt das Modell zehntausende plausible Parametersätze durch und schaut, wie weit die Ergebnisse auseinandergehen. Diese Streuung ist die ehrliche Unsicherheit — und ausdrücklich keine Vorhersage.</p>
+
+          <div class="pillars">
+            <div class="pillar p0">
+              <div class="id">P0 — Referenz</div>
+              <h4>Eine Wahl, die <em>standhalten</em> muss</h4>
+              <p class="expert-only">Ein einziger Satz physikalisch begründeter Parameter. Die Pflichttests prüfen, ob das Modell mit dieser Wahl stabile, plausible Ergebnisse liefert.</p>
+              <p class="simple-only">Ein einziger, gut begründeter Satz fester Werte. Hier wird geprüft, ob das Modell überhaupt stabil und plausibel rechnet.</p>
+              <div class="ex">
+                <div class="head">Beispielwerte</div>
+                λ = 1.30 W m⁻² K⁻¹<br>
+                C = 8.4 · 10⁸ J m⁻² K⁻¹<br>
+                S₀ = 1361 W m⁻²
+              </div>
+            </div>
+            <div class="pillar p1">
+              <div class="id">P1 — Unsicherheit</div>
+              <h4>Ein Band aus der <em>Literatur</em></h4>
+              <p class="expert-only">Plausible Spannweiten aus IPCC AR6 und Originalarbeiten. Latin‑Hypercube‑Sampling mit dokumentiertem Seed. Ergebnis ist eine Verteilung, keine Zahl.</p>
+              <p class="simple-only">Realistische Bereiche aus der Fachliteratur, tausendfach durchprobiert. Das Ergebnis ist bewusst eine Spanne, keine einzelne Zahl.</p>
+              <div class="ex">
+                <div class="head">Beispielspanne</div>
+                λ ∈ [0.8 … 2.2] triangulär<br>
+                C ∈ [5 · 10⁸ … 1.2 · 10⁹] triangulär<br>
+                LHS, n = 10 000
+              </div>
+            </div>
+            <div class="pillar p2">
+              <div class="id">P2 — Stress ⚠</div>
+              <h4>Bewusst <em>extrem</em> — nie als Prognose</h4>
+              <p class="expert-only">Werte am Rande und jenseits des physikalisch Plausiblen. Deckt auf, wie das Modell unter Belastung reagiert. Ergebnisse werden <em>nie</em> als Vorhersage verwendet.</p>
+              <p class="simple-only">Bewusst extreme Werte, auch jenseits des Realistischen. Zeigt, wie sich das Modell unter Belastung verhält — und wird nie als Vorhersage verwendet.</p>
+              <div class="ex">
+                <div class="head">Beispielbereich</div>
+                α<sub>ice</sub> ∈ [0.50 … 0.85]<br>
+                D ∈ [0.10 … 1.20]<br>
+                + Strukturschalter ICE_EBM
+              </div>
+            </div>
+          </div>
+
+          <div class="warn-strip">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>P2 ist kein „pessimistisches Szenario“.</b><small>Es ist ein Verhaltenstest — vergleichbar mit Crash‑Tests, bei denen Fahrzeuge absichtlich gegen Wände fahren. Niemand würde aus einem Crash‑Test schließen, dass eine Wand auf der Autobahn steht. Ebenso ist eine P2‑Kurve <em>keine</em> Aussage über eine erwartete Klimazukunft.</small></p>
+            <p class="t simple-only"><b>P2 ist kein „schlimmstes Szenario“.</b><small>Es ist ein Belastungstest — wie ein Crash-Test, bei dem ein Auto absichtlich gegen die Wand fährt. Niemand schließt daraus, dass auf der Autobahn eine Wand steht. Genauso ist eine P2-Kurve keine Aussage über die echte Klimazukunft.</small></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagramme lesen -->
+      <section class="block" id="lesehilfe" data-section="lesehilfe">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 05</span> Diagramm‑Lesehilfe <span class="ln"></span></div>
+          <h2 class="head">Was die Grafiken der Pipeline zeigen — <em>und wie man sie liest</em></h2>
+          <p class="body expert-only">Die Pipeline erzeugt eine Reihe standardisierter Diagrammtypen. Sie sehen ähnlich aus, tragen aber unterschiedliche Informationen — hier eine kurze Lesebrücke.</p>
+          <p class="body simple-only">Die Seite nutzt einige wiederkehrende Diagrammtypen. Sie sehen ähnlich aus, sagen aber Unterschiedliches — hier eine kurze Übersicht.</p>
+
+          <div class="diag-row" id="lesehilfe-reference">
+            <div class="diag-card" style="grid-column: 1 / -1;">
+              <div class="k">Forest‑Plot (Quantil‑Whisker)</div>
+              <p class="body expert-only" style="margin-top: 6px; font-size: 15px;">Ein Punkt oder eine vertikale Marke zeigt den Median (q50). Der horizontale Balken darüber spannt das Intervall zwischen dem 5 %- und dem 95 %-Quantil (q05–q95). Das ist kein Fehlerbalken, sondern der Bereich, in den 90 % der simulierten Ergebnisse fallen. Enge Balken bedeuten robuste, weite Balken ungewisse Aussagen.</p>
+              <p class="body simple-only" style="margin-top: 6px; font-size: 15px;">Der Punkt ist der typische Wert, der Balken die Spanne, in die 90 % der Ergebnisse fallen. Schmal = robust, breit = unsicher. Das ist kein Messfehler.</p>
+            </div>
+            <div class="diag-card" style="grid-column: 1 / -1;">
+              <div class="k">Dichte‑ / Ridge‑Darstellung</div>
+              <p class="body expert-only" style="margin-top: 6px; font-size: 15px;">Mehrere geglättete Verteilungen übereinander (z. B. P0, P1, P2). Sie erlauben den direkten Vergleich der Streuung zwischen den Räumen — ohne den Blick auf einzelne Zahlen zu verengen.</p>
+              <p class="body simple-only" style="margin-top: 6px; font-size: 15px;">Mehrere geglättete Verteilungen übereinander — so kann man die Streuung der Räume direkt vergleichen, ohne sich auf einzelne Zahlen zu versteifen.</p>
+            </div>
+            <div class="diag-card" style="grid-column: 1 / -1;">
+              <div class="k">2D‑Heatmap</div>
+              <p class="body expert-only" style="margin-top: 6px; font-size: 15px;">Räumliche Ergebnisse (z. B. ΔT auf einem Breiten‑Längen‑Gitter) als farbkodierte Karte. Die Farbskala ist einheitlich, damit Vergleiche zwischen Modellen oder Parameterräumen nicht durch unterschiedliche Farbgebung verzerrt werden.</p>
+              <p class="body simple-only" style="margin-top: 6px; font-size: 15px;">Räumliche Ergebnisse als Farbkarte. Die Farbskala ist überall gleich, damit verschiedene Karten direkt vergleichbar sind.</p>
+            </div>
+            <div class="diag-card" style="grid-column: 1 / -1;">
+              <div class="k">Sensitivitäts‑Balken (Ridge‑Koeffizienten)</div>
+              <p class="body expert-only" style="margin-top: 6px; font-size: 15px;">Ein Balkendiagramm, das die Eingangsparameter nach ihrem Einfluss auf das Ergebnis ordnet. Die Länge eines Balkens entspricht dem standardisierten Regressionskoeffizienten einer Ridge‑Regression — je länger, desto stärker zieht dieser Parameter die Vorhersage. Kurze Balken zeigen Parameter, die unter vielen Unsicherheiten kaum ins Gewicht fallen.</p>
+              <p class="body simple-only" style="margin-top: 6px; font-size: 15px;">Ein Balkendiagramm, das die Stellschrauben nach Einfluss ordnet. Je länger der Balken, desto stärker zieht diese Schraube am Ergebnis; kurze fallen kaum ins Gewicht.</p>
+            </div>
+          </div>
+          <div class="warn-strip" style="margin-top: 22px;">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>Ein Quantil-Band ist kein Fehlerbalken.</b><small>Es zeigt die Streuung der Modellergebnisse über viele Parameterkombinationen — nicht die Messgenauigkeit und keine Wahrscheinlichkeit für eine bestimmte Zukunft.</small></p>
+            <p class="t simple-only"><b>Ein Spannen-Band ist kein Messfehler.</b><small>Es zeigt die Streuung der Modellergebnisse über viele Annahmen — keine Messgenauigkeit und keine Wahrscheinlichkeit für eine bestimmte Zukunft.</small></p>
+          </div>
+          <div class="warn-strip" style="margin-top: 12px;">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>Zusammenhang ist nicht Ursache.</b><small>Ein Streudiagramm kann eine starke Korrelation zeigen, ohne dass der gezeigte Parameter die alleinige Ursache ist — andere, nicht dargestellte Einflüsse können mitwirken.</small></p>
+            <p class="t simple-only"><b>Zusammenhang ist nicht Ursache.</b><small>Eine Punktwolke kann eng zusammenhängen, ohne dass diese eine Schraube allein verantwortlich ist — andere, nicht gezeigte Einflüsse können mitspielen.</small></p>
+          </div>
+          <div class="warn-strip" style="margin-top: 12px;">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>P2 ist nie eine Prognose.</b><small>Diagramme aus dem Stressraum P2 prüfen das Modellverhalten unter extremen Annahmen — kein Bild einer erwarteten Klimazukunft.</small></p>
+            <p class="t simple-only"><b>P2 ist nie eine Prognose.</b><small>Diagramme aus dem Stresstest prüfen das Modell unter extremen Annahmen — sie zeigen keine erwartete Zukunft.</small></p>
+          </div>
+          <p class="body expert-only" style="margin-top: 24px;">Alle Diagramme tragen im Frontend eine <b>Figur‑Nummer</b> (FIG M0/03 …) und geben an, aus welchem Manifest sie stammen. So bleibt jederzeit nachvollziehbar, welche Parameter und welche Stichprobe hinter einer Grafik stehen.</p>
+          <p class="body simple-only" style="margin-top: 24px;">Jedes Diagramm trägt eine Figur-Nummer und nennt sein Manifest. So bleibt nachvollziehbar, welche Annahmen und welche Stichprobe dahinterstecken.</p>
+        </div>
+      </section>
+
+      <!-- Glossar -->
+      <section class="block" id="glossar" data-section="glossar">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 06</span> Glossar <span class="ln"></span></div>
+          <h2 class="head">Begriffe der Pipeline</h2>
+          <p class="body expert-only">Das vollständige, durchsuchbare Glossar liegt auf einer eigenen Seite — im Fließtext aller Seiten sind die wichtigsten Begriffe zudem anklickbar.</p>
+          <p class="body simple-only">Das vollständige, durchsuchbare Glossar hat eine eigene Seite — im Text sind die wichtigsten Begriffe außerdem anklickbar.</p>
+          <p><a href="/glossar.html" style="display:inline-block;margin:4px 0 24px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--ember);text-decoration:none;border:1px solid var(--rule);border-radius:6px;padding:10px 18px;">Vollständiges Glossar öffnen →</a></p>
+          <div class="glossary">
+            <dl>
+              <dt>λ (Feedback‑Parameter)</dt>
+              <dd>Netto‑Rückkopplungsstärke. Kleine Werte ≈ empfindliches Klima (ECS groß); große Werte ≈ träges, stark dämpfendes Klima.</dd>
+
+              <dt>C (Wärmekapazität)</dt>
+              <dd>Effektive Wärmespeicherung von Atmosphäre und ozeanischer Deckschicht. Bestimmt die Zeitkonstante τ = C ⁄ λ.</dd>
+
+              <dt>ΔF₂ₓCO₂ (Forcing bei CO₂‑Verdopplung)</dt>
+              <dd>Strahlungsantrieb, der durch eine Verdopplung der CO₂‑Konzentration gegenüber vorindustriellem Niveau entsteht (ca. 3.7 W m⁻²).</dd>
+
+              <dt>ECS (Equilibrium Climate Sensitivity)</dt>
+              <dd>Gleichgewichtstemperaturerhöhung bei dauerhafter CO₂‑Verdopplung. In M0 entspricht sie ΔF₂ₓ ⁄ λ.</dd>
+
+              <dt>τ (Zeitkonstante)</dt>
+              <dd>Charakteristische Zeitskala, mit der das System auf einen Forcing‑Sprung reagiert. Nach einer Zeit τ sind etwa 63 % des neuen Gleichgewichts erreicht.</dd>
+
+              <dt>σ² (räumliche Varianz)</dt>
+              <dd>Maß für die Ungleichförmigkeit der Temperatur über ein geographisches Gitter. Eine Zunahme der räumlichen Streuung kann auf sich verstärkende Rückkopplungen hindeuten.</dd>
+
+              <dt>Polar‑Amplifikation</dt>
+              <dd>Verstärkte Erwärmung in hohen Breiten, sichtbar in M1 und M2. Hauptursachen sind die Eis‑Albedo‑Rückkopplung und eine stabilere Schichtung in der Arktis.</dd>
+
+              <dt>Äquator‑Pol‑Gradient</dt>
+              <dd>Temperaturunterschied zwischen Tropen und Polargebieten. Seine Änderung gibt Hinweise auf die Stärke des meridionalen Wärmetransports.</dd>
+
+              <dt>Manifest</dt>
+              <dd>Ein Datensatz, der alle Parameter, Seeds, Sampling‑Verfahren und Modellversionen eines Laufes dokumentiert. Jedes Ergebnis der Pipeline ist über eine eindeutige Manifest‑ID rückverfolgbar.</dd>
+
+              <dt>Sampling (LHS / full factorial)</dt>
+              <dd>Das Verfahren, mit dem Punkte aus einem Parameterraum gezogen werden. Latin‑Hypercube‑Sampling (LHS) deckt den Raum gleichmäßig ab; vollfaktorielle Designs tasten jede Kombination einzeln ab und werden vor allem für P2‑Stresstests verwendet.</dd>
+
+              <dt>Surrogat (Ridge‑Regression)</dt>
+              <dd>Eine lineare Ersatzfunktion, die aus vielen Modellläufen gelernt wird. Ihre standardisierten Koeffizienten liefern die Sensitivitäts‑Balken.</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>775 / 775 Pflichttests</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-grundlagen.js"></script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — Ergebnisse</title>
+  <meta name="description" content="Alle Manifest-Ergebnisse der Modelle M0 bis M2: Verteilungen, Sensitivitaeten und eingeordnete Diskussion." />
+  <meta property="og:title" content="Klimalabor — Ergebnisse" />
+  <meta property="og:description" content="Alle Manifest-Ergebnisse der Modelle M0 bis M2: Verteilungen, Sensitivitaeten und eingeordnete Diskussion." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/ergebnisse.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+</head>
+<body data-page="ergebnisse">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+        <a href="/ergebnisse.html">Ergebnisse &amp; Diskussion</a>
+      </div>
+    </nav>
+
+    <main id="app">
+      <style>
+        html { scroll-behavior: smooth; }
+        .sub-nav {
+          position: sticky;
+          top: var(--nav-height, 65px);
+          z-index: 30;
+          background: oklch(0.16 0.035 250 / 0.80);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          border-bottom: 1px solid var(--rule);
+          padding: 10px 0;
+          margin: 0 0 30px;
+        }
+        .sub-nav .wrap {
+          display: flex;
+          gap: 24px;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .sub-nav a {
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 12.5px;
+          color: var(--mute);
+          text-decoration: none;
+          padding: 4px 10px;
+          border-radius: 4px;
+          transition: color 0.2s, background 0.2s;
+          white-space: nowrap;
+        }
+        .sub-nav a.active,
+        .sub-nav a:hover {
+          color: var(--paper);
+          background: oklch(0.26 0.045 250 / 0.6);
+        }
+        .models {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 28px;
+          margin-top: 36px;
+        }
+        .mcard {
+          background: oklch(0.18 0.04 250 / 0.7);
+          border: 1px solid var(--rule);
+          border-radius: 10px;
+          padding: 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .mcard .visual {
+          margin-bottom: 6px;
+        }
+        .visual-sm {
+          display: grid;
+          place-items: center;
+          height: 100px;
+          opacity: 0.9;
+        }
+        .visual-sm svg { width: 100%; height: 100%; }
+        .mcard .head {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .mcard .id {
+          font-family: 'JetBrains Mono', monospace;
+          font-weight: 600;
+          font-size: 14px;
+          color: var(--ember);
+        }
+        .mcard .tag {
+          font-size: 10px;
+          background: oklch(0.36 0.04 250);
+          color: var(--mute);
+          text-transform: uppercase;
+          padding: 2px 6px;
+          border-radius: 3px;
+        }
+        .mcard h3 {
+          font-family: 'Source Serif 4', serif;
+          font-size: 20px;
+          color: var(--paper);
+          margin: 0;
+        }
+        .mcard p {
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 13px;
+          color: var(--paper-2);
+          line-height: 1.5;
+          margin: 0;
+        }
+        .mcard .out {
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 13px;
+          color: var(--mute);
+          margin-top: auto;
+        }
+        .mcard .out b {
+          color: var(--paper);
+        }
+        .chart-wrapper {
+          margin: 24px 0;
+        }
+        .chart-svg {
+          display: block;
+          width: 100%;
+          max-width: 900px;
+          height: auto;
+          margin: 0 auto;
+          border-radius: 6px;
+          background: oklch(0.14 0.03 250 / 0.5);
+        }
+        .reading-help-container {
+          max-width: 900px;
+          margin: 12px auto;
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 13px;
+          color: var(--paper-2);
+        }
+        .reading-help-container details {
+          background: oklch(0.18 0.04 250 / 0.6);
+          border: 1px solid var(--rule);
+          border-radius: 6px;
+          padding: 8px 12px;
+        }
+        .reading-help-container summary {
+          font-weight: 500;
+          color: var(--paper);
+          cursor: pointer;
+        }
+      </style>
+
+      <!-- Hero -->
+      <section class="hero" id="hero">
+        <div class="wrap">
+          <span class="stamp"><span class="pulse"></span>Synthese</span>
+          <h1>Ergebnisse &amp; Diskussion</h1>
+          <p class="lead expert-only">Die Klima‑Pipeline der ZQS verbindet drei Modelle, drei Parameterräume und hunderte Einzelläufe. Diese Seite fasst zusammen, was die Modelle gemeinsam zeigen – und wo ihre Grenzen liegen. Die Zahlen stammen direkt aus dem aktuellen Datenexport; jedes Ergebnis ist über seine Manifest‑ID rückverfolgbar.</p>
+          <p class="lead simple-only">Hier laufen drei einfache Klimamodelle zusammen. Diese Seite erklärt in Ruhe, was sie gemeinsam sagen — und wo ihre Grenzen liegen. Alle Zahlen kommen direkt aus den Berechnungen, nichts ist ausgedacht.</p>
+        </div>
+      </section>
+
+      <nav class="sub-nav" id="toc">
+        <div class="wrap">
+          <a href="#ueberblick">Überblick</a>
+          <a href="#m0-diskussion">M0</a>
+          <a href="#m1-diskussion">M1</a>
+          <a href="#m2-diskussion">M2</a>
+          <a href="#querschnitt">Querschnitt &amp; Grenzen</a>
+        </div>
+      </nav>
+
+      <!-- Section 01: Überblick -->
+      <section class="block" id="ueberblick" data-section="ueberblick">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 01</span> Überblick <span class="ln"></span></div>
+          <h2 class="head">Was die drei Modelle gemeinsam zeigen</h2>
+          <p class="body expert-only">M0, M1 und M2 sind keine Konkurrenten, sondern eine aufeinander aufbauende Werkzeugkette. M0 fragt: <em>Wie empfindlich ist das globale Klima?</em> M1 ergänzt: <em>Wie verteilt sich die Erwärmung vom Äquator zum Pol?</em> M2 kartiert die Antwort schliesslich auf einer geographischen Karte. Die folgende Übersicht zeigt eine zentrale Kennzahl jedes Modells – die mit dem Median der P1‑Unsicherheitsspanne – mitsamt dem zugehörigen Manifest.</p>
+          <p class="body simple-only">Drei Modelle, die aufeinander aufbauen. Das erste fragt: Wie stark heizt sich die Erde insgesamt auf? Das zweite: Wo wird es wärmer — eher am Äquator oder an den Polen? Das dritte malt daraus eine Landkarte. Jede Stufe ist etwas genauer. Unten siehst du von jedem Modell eine wichtige Kennzahl.</p>
+          <div class="models">
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="40" fill="oklch(0.65 0.18 50 / 0.8)" filter="drop-shadow(0 0 14px oklch(0.7 0.18 45 / 0.7))"/>
+                  <circle cx="60" cy="60" r="40" fill="none" stroke="oklch(0.85 0.10 60)" stroke-width="0.8"/>
+                  <text x="60" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="14" fill="oklch(0.18 0.04 250)" font-weight="600">ΔT</text>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M0 · 0D</span><span class="tag">live</span></div>
+              <h3>Globale Mitteltemperatur</h3>
+              <p class="expert-only">Die Gleichgewichtsänderung ΔT der globalen Mitteltemperatur bei einer CO₂‑Verdopplung (ECS).</p>
+              <p class="simple-only">Stell dir die Erde wie eine Badewanne vor: Mehr CO₂ ist, als würdest du den Abfluss etwas zustopfen — es wird so lange wärmer, bis Zufluss und Abfluss wieder im Gleichgewicht sind. Diese eine Zahl sagt, wie viel wärmer.</p>
+              <div class="out">Median ΔT: <span id="m0-dt-median">…</span>/ K</div>
+              <div class="out" style="font-size:11px;color:var(--mute2)">M0_P0 / M0_P1 / M0_P2</div>
+            </div>
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <linearGradient id="m1g" x1="0" x2="1">
+                      <stop offset="0%" stop-color="oklch(0.5 0.16 250)"/>
+                      <stop offset="35%" stop-color="oklch(0.7 0.10 220)"/>
+                      <stop offset="65%" stop-color="oklch(0.75 0.14 60)"/>
+                      <stop offset="100%" stop-color="oklch(0.5 0.16 30)"/>
+                    </linearGradient>
+                  </defs>
+                  <g stroke="url(#m1g)" stroke-width="2.5" fill="none">
+                    <line x1="20" y1="30" x2="100" y2="30"/>
+                    <line x1="20" y1="50" x2="100" y2="50"/>
+                    <line x1="20" y1="70" x2="100" y2="70"/>
+                    <line x1="20" y1="90" x2="100" y2="90"/>
+                  </g>
+                  <path d="M 20 40 Q 60 100 100 40" fill="none" stroke="oklch(0.95 0.05 60)" stroke-width="2" filter="drop-shadow(0 0 6px oklch(0.7 0.18 45 / 0.6))"/>
+                  <line x1="20" y1="20" x2="20" y2="100" stroke="oklch(0.55 0.04 240)" stroke-width="0.6"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M1 · 1D</span><span class="tag">live</span></div>
+              <h3>Delta-T &amp; GMT</h3>
+              <p class="expert-only">Die globale Mitteltemperaturänderung und die absolute Mitteltemperatur im Breitenprofil.</p>
+              <p class="simple-only">Statt einer einzigen Zahl für die ganze Welt schaut M1 vom warmen Äquator bis zum kalten Pol — wie ein Thermometer-Streifen vom Bauch bis zur Mütze des Planeten.</p>
+              <div class="out">ΔT-Median: <span id="m1-dt-median">…</span>/ °C</div>
+              <div class="out" style="font-size:11px;color:var(--mute2)">M1_P0 / M1_P1 / M1_P2</div>
+            </div>
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <radialGradient id="m2g" cx="0.5" cy="0.5" r="0.55">
+                      <stop offset="0%" stop-color="oklch(0.8 0.16 60)" stop-opacity="0.7"/>
+                      <stop offset="50%" stop-color="oklch(0.45 0.15 230)" stop-opacity="0.4"/>
+                      <stop offset="100%" stop-color="oklch(0.3 0.10 260 / 0)"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="48" fill="url(#m2g)" filter="drop-shadow(0 0 12px oklch(0.6 0.16 50 / 0.5))"/>
+                  <g fill="none" stroke="oklch(0.95 0.02 80 / 0.25)" stroke-width="0.4">
+                    <ellipse cx="60" cy="60" rx="48" ry="16"/>
+                    <ellipse cx="60" cy="60" rx="48" ry="32"/>
+                    <ellipse cx="60" cy="60" rx="48" ry="46"/>
+                    <ellipse cx="60" cy="60" rx="16" ry="48"/>
+                    <ellipse cx="60" cy="60" rx="32" ry="48"/>
+                    <line x1="60" y1="12" x2="60" y2="108"/>
+                  </g>
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="oklch(0.7 0.12 50 / 0.5)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M2 · 2D</span><span class="tag off">offline</span></div>
+              <h3>Geographisches ΔT</h3>
+              <p class="expert-only">Das 2D‑Feld der Temperaturänderung aus dem TransEBM, hier als globale Zusammenfassung.</p>
+              <p class="simple-only">M2 zeichnet eine Wärme-Landkarte: Wo erwärmt es sich wie stark? So sieht man, dass nicht überall gleich viel passiert — die Pole reagieren am kräftigsten.</p>
+              <div class="out">ΔT-Median: <span id="m2-dt-median">…</span>/ °C</div>
+              <div class="out" style="font-size:11px;color:var(--mute2)">M2_P0 / M2_P1_broad / M2_P2</div>
+            </div>
+          </div>
+          <p class="body expert-only" style="margin-top: 20px; font-size: 15px;">Die Werte sind der Median (50. Perzentil) der P1‑Unsicherheitsverteilung. Der vollständige Datensatz findet sich im Export; jede einzelne Zahl kann über die Manifest‑ID nachgeschlagen werden.</p>
+          <p class="body simple-only" style="margin-top: 20px; font-size: 15px;">Die gezeigte Zahl ist jeweils der mittlere Wert aus vielen Durchläufen. Jede lässt sich über ihre Kennung (die Manifest-ID) genau nachschlagen.</p>
+        </div>
+      </section>
+
+      <!-- Section 02: M0 Diskussion -->
+      <section class="block" id="m0-diskussion" data-section="m0-diskussion">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 02</span> M0 – Der 0D‑Feedback‑EBM <span class="ln"></span></div>
+          <h2 class="head">Die einfachste Frage – und ihre Antwort</h2>
+          <p class="body expert-only">M0 ist das fundamentalste Modell der Pipeline. Es kennt keine Geographie, keine Breiten und keine Jahreszeiten – nur eine einzige Zahl: die globale Mitteltemperaturänderung ΔT. Die gesamte Physik steckt in zwei Parametern: der Rückkopplungsstärke λ (lambda) und der effektiven Wärmekapazität C. Aus ihnen ergeben sich zwei diagnostische Grössen: die Gleichgewichtssensitivität ECS = ΔF₂ₓCO₂ ⁄ λ und die Zeitkonstante τ = C ⁄ λ. Keine dieser Grössen wird direkt gesampelt – sie folgen zwangsläufig aus λ und C.</p>
+          <p class="body simple-only">M0 ist das einfachste Modell: Es beschreibt die ganze Erde mit einer einzigen Temperatur. Dahinter stecken nur zwei Größen — wie stark die Erde auf Wärme gegenregelt (die „Rückkopplung") und wie viel Wärme sie zwischenspeichern kann. Die erste entscheidet, wie warm es am Ende wird; die zweite nur, wie lange es bis dahin dauert.</p>
+
+          <div class="chart-wrapper">
+            <svg id="forest-m0-dt" class="chart-svg" viewBox="0 0 600 250"></svg>
+            <div class="reading-help-container" id="rh-forest-m0-dt"></div>
+          </div>
+
+          <p class="body expert-only">Der Forest‑Plot zeigt die Spannweite von ΔT in den drei Parameterräumen. P0 ist die Referenz, P1 die plausible Unsicherheit aus der Literatur, P2 ein bewusster Stresstest. Die Unterschiede spiegeln wider, wie stark λ und C die Klimasensitivität beeinflussen.</p>
+          <p class="body simple-only">Jeder Balken zeigt, in welchem Bereich die Erwärmung landet. „Referenz" ist eine Standard-Annahme, „Plausible Spanne" die realistische Unsicherheit, „Stresstest" sind bewusst extreme Annahmen — kein realistischer Fall.</p>
+
+          <div class="chart-wrapper">
+            <svg id="swarm-m0-p1" class="chart-svg" viewBox="0 0 600 250"></svg>
+            <div class="reading-help-container" id="rh-swarm-m0-p1"></div>
+          </div>
+          <p class="body expert-only">Jede dünne Linie ist eine exakte analytische Lösung für einen Parametersatz aus M0_P1. Das farbige Band umschliesst das 5‑95‑Perzentil‑Intervall aller Läufe; die kräftige Linie ist der Median. Die zeitliche Entwicklung zeigt, wie die Streuung der Modellantworten mit der Zeit wächst.</p>
+          <p class="body simple-only">Jede dünne Linie ist ein einzelner Durchlauf mit leicht anderen Annahmen. Das farbige Band zeigt, wo die meisten landen; die kräftige Linie ist die Mitte. Je weiter das Band mit der Zeit aufgeht, desto unsicherer wird es.</p>
+
+          <div class="chart-wrapper">
+            <svg id="scatter-m0-lambda-dt" class="chart-svg" viewBox="0 0 600 300"></svg>
+            <div class="reading-help-container" id="rh-scatter-m0-lambda-dt"></div>
+          </div>
+          <p class="body expert-only">Die Punktwolke für λ (x‑Achse) und ECS (y‑Achse) unterstreicht den direkten Zusammenhang: Ein kleineres λ – also eine schwächere Rückkopplung – führt zu einer höheren Sensitivität. Der Zusammenhang ist nahezu perfekt anti-korreliert, da die Gleichung ΔT = ΔF₂ₓCO₂ ⁄ λ deterministisch ist.</p>
+          <p class="body simple-only">Hier sieht man den Kern von M0: Je schwächer die Erde gegenregelt, desto stärker erwärmt sie sich. Der Zusammenhang ist fast eine gerade Linie — in diesem einfachen Modell hängt fast alles an dieser einen Größe.</p>
+
+          <div class="warn-strip">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>M0 ist ein 0D‑Modell.</b><small>Es liefert keine geographische Information und kann keine regionalen Unterschiede abbilden. P2‑Läufe sind Stresstests, keine Prognosen.</small></p>
+            <p class="t simple-only"><b>M0 kennt keine Orte.</b><small>Die Zahl gilt für die ganze Erde im Schnitt — regionale Unterschiede sieht M0 nicht. Die Stresstest-Werte zeigen, wie sich das Modell unter extremen Annahmen verhält; sie sind keine Vorhersage.</small></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 03: M1 Diskussion -->
+      <section class="block" id="m1-diskussion" data-section="m1-diskussion">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 03</span> M1 – Der 1D‑EBM <span class="ln"></span></div>
+          <h2 class="head">Vom Äquator zum Pol – die Rolle der Breite</h2>
+          <p class="body expert-only">M1 erweitert M0 um eine Raumdimension: die geographische Breite. Die Temperatur ist nun nicht mehr global, sondern für jede Breite einzeln bestimmt. Der meridionale Wärmetransport wird durch Diffusion modelliert; die Eis‑Albedo‑Rückkopplung setzt ab einer kritischen Temperatur ein. Dadurch entstehen zwei neue diagnostische Grössen: der Äquator‑Pol‑Gradient und die Polar‑Amplifikation.</p>
+          <p class="body simple-only">M1 fügt eine Richtung hinzu: vom Äquator zum Pol. Wärme wandert von der warmen Mitte zu den kalten Enden, ähnlich wie in einer langen Metallstange. An den Polen kommt das Eis ins Spiel — schmilzt es, nimmt der dunkle Untergrund mehr Sonne auf. So lässt sich erstmals fragen, wie ungleich die Erwärmung verteilt ist.</p>
+
+          <div class="chart-wrapper">
+            <svg id="forest-m1-dt" class="chart-svg" viewBox="0 0 600 250"></svg>
+            <div class="reading-help-container" id="rh-forest-m1-dt"></div>
+          </div>
+          <p class="body expert-only">Die Spannweite von ΔT in M1 ist ähnlich wie bei M0, da die grundlegende Physik dieselbe ist – aber die meridionale Struktur kann die globale Mitteltemperatur leicht verschieben.</p>
+          <p class="body simple-only">Die Gesamterwärmung fällt ähnlich aus wie bei M0 — die Grundphysik ist dieselbe. Die neue räumliche Struktur verschiebt sie nur leicht.</p>
+
+          <div class="chart-wrapper">
+            <svg id="tornado-m1-dt" class="chart-svg" viewBox="0 0 600 280"></svg>
+            <div class="reading-help-container" id="rh-tornado-m1-dt"></div>
+          </div>
+          <p class="body expert-only">Die Tornado‑Analyse offenbart, welcher Parameter den grössten Einfluss auf das Ergebnis hat. In M1_P1 dominiert der Outgoing‑Longwave‑Parameter B (B_OLR_p1) – ein Mass für die Effizienz der Wärmeabstrahlung in den Weltraum.</p>
+          <p class="body simple-only">Dieser Plot ordnet die Stellschrauben nach Einfluss. Am stärksten wirkt hier, wie gut die Erde Wärme ins All abstrahlt — je besser, desto weniger Erwärmung. Das ist dasselbe Bremsprinzip wie bei M0, nur jetzt nach Breitengrad aufgelöst.</p>
+
+          <div class="chart-wrapper">
+            <svg id="scatter-m1-bolr-dt" class="chart-svg" viewBox="0 0 600 300"></svg>
+            <div class="reading-help-container" id="rh-scatter-m1-bolr-dt"></div>
+          </div>
+          <p class="body expert-only">Die Streuung der ΔT‑Werte gegen B_OLR bestätigt den dominanten Einfluss: Ein stärkerer OLR‑Parameter senkt die Temperaturantwort, ein schwächerer erhöht sie.</p>
+          <p class="body simple-only">Auch als Punktwolke bestätigt sich: Strahlt die Erde Wärme effizienter ab, erwärmt sie sich weniger — und umgekehrt.</p>
+
+          <div class="warn-strip">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>M1 ist ein vereinfachtes Breitenprofil.</b><small>Es ignoriert Land‑Meer‑Kontraste und saisonale Effekte. P2‑Parameter können zu extremen Polwerten führen, die nicht als realistisch interpretiert werden dürfen.</small></p>
+            <p class="t simple-only"><b>M1 mittelt über Land und Meer.</b><small>Es kennt keine Land-Meer-Unterschiede und keine Jahreszeiten. Die Stresstest-Werte können extreme Pol-Temperaturen erzeugen — ein Test der Mechanik, nicht realistisch.</small></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 04: M2 Diskussion -->
+      <section class="block" id="m2-diskussion" data-section="m2-diskussion">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 04</span> M2 – Das 2D‑Feld <span class="ln"></span></div>
+          <h2 class="head">Ein geographisches Vergleichsfeld – und seine Tücken</h2>
+          <p class="body expert-only">M2 (TransEBM v1.0) produziert ein echtes 2D‑Kartenbild der Temperaturänderung. Es ist kein dynamisches Modell, sondern ein statistisch‑physikalisches Transferfeld: Es nimmt die Randbedingungen einer CO₂‑Verdopplung und projiziert die erwartete Änderung auf ein globales Gitter. Die Ergebnisse sind als <em>Vergleichsfeld</em> zu verstehen, nicht als zeitliche Simulation.</p>
+          <p class="body simple-only">M2 liefert eine echte Landkarte der Erwärmung. Es ist kein laufender Film, sondern ein fertig berechnetes Vergleichsbild: Man gibt eine CO₂-Verdopplung vor und sieht das räumliche Muster der Antwort.</p>
+
+          <p class="body expert-only" style="margin-top: 10px;"><b>Wichtig zu lesen:</b> Die ΔT‑Werte können negativ sein. Das bedeutet keine Abkühlung der Welt, sondern dass das TransEBM‑Feld bei der gewählten CO₂‑Basis (Referenzkonzentration) eine geringere Temperatur vorhersagt als die flächenspezifische Referenz. Kurz: Die Temperaturen sind als Anomalie relativ zur CO₂‑Basis definiert, nicht als absolute Erwärmung seit vorindustrieller Zeit.</p>
+          <p class="body simple-only" style="margin-top: 10px;"><b>Wichtig:</b> Auf dieser Karte können auch Minus-Werte stehen. Das heißt nicht, dass die Welt kälter wird. Die Werte sind relativ zu einem gewählten Bezugspunkt gerechnet — ein Minus bedeutet nur „weniger als dieser Bezug", keine echte Abkühlung.</p>
+
+          <div class="chart-wrapper">
+            <svg id="forest-m2-dt" class="chart-svg" viewBox="0 0 600 250"></svg>
+            <div class="reading-help-container" id="rh-forest-m2-dt"></div>
+          </div>
+          <p class="body expert-only">Die Forest‑Plot‑Vergleich zeigt deutliche Unterschiede zwischen den Räumen. <b>M2_P1 (Standard) ist degeneriert:</b> alle Läufe liefern nahezu denselben Wert (Median ≈ 12.68 °C) – ein Artefakt der Parametrisierung, bei der CO₂_SCALING ohne Wirkung bleibt. Die echte Unsicherheitsanalyse steckt in M2_P1_broad, das eine realistischere Spannweite zeigt. P2‑Manifeste decken zusätzliche extreme Konfigurationen ab.</p>
+          <p class="body simple-only">Achtung bei einem der Balken: Im Standard-Fall (M2_P1) liefern alle Durchläufe fast denselben Wert — dort hat die CO₂-Stellschraube zufällig keine Wirkung, ein technischer Sonderfall. Die echte Bandbreite zeigt erst die breite Variante M2_P1_broad.</p>
+
+          <div class="chart-wrapper">
+            <div id="ranking-m2-p1b" class="ranking-container" style="max-width:900px; margin:0 auto;"></div>
+            <div class="reading-help-container" id="rh-ranking-m2-p1b"></div>
+          </div>
+          <p class="body expert-only">Das Ridge‑Surrogat für M2_P1_broad identifiziert den Dämpfungsparameter B (B_damping_p1) als dominanten Treiber. Andere Parameter wie die solare Einstrahlung oder das CO₂‑Scaling sind nachgeordnet.</p>
+          <p class="body simple-only">Auch hier ist die wichtigste Stellschraube wieder die Wärmeabstrahlung (die „Dämpfung"). Sonneneinstrahlung und CO₂-Skalierung spielen eine kleinere Rolle.</p>
+
+          <div class="warn-strip">
+            <div class="icon">⚠</div>
+            <p class="t expert-only"><b>M2 ist kein Zukunftsorakel.</b><small>Das TransEBM‑Feld ist ein Vergleichswerkzeug, das unter idealisierten stationären Bedingungen arbeitet. Die gezeigten Werte sind als relative Muster zu interpretieren, nicht als absolute Vorhersage für einen bestimmten Ort.</small></p>
+            <p class="t simple-only"><b>M2 ist kein Blick in die Zukunft.</b><small>Es ist ein Vergleichswerkzeug unter idealisierten, unveränderlichen Bedingungen. Die Farben zeigen Muster, keine Vorhersage für einen konkreten Ort.</small></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 05: Querschnitt -->
+      <section class="block" id="querschnitt" data-section="querschnitt">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 05</span> Querschnitt &amp; Grenzen <span class="ln"></span></div>
+          <h2 class="head">Was die Modelle gemeinsam zeigen – und was sie nicht können</h2>
+          <p class="body expert-only">Trotz unterschiedlicher Komplexität zeichnen alle drei Modelle ein konsistentes Bild: Die Klimasensitivität hängt entscheidend von der Rückkopplungsstärke λ (bzw. den analogen Dämpfungsparametern) ab. Die Unsicherheit ist gross – ein Faktor, der sich durch die Pipeline zieht und durch die P1‑Spannweiten sichtbar wird. P0 liefert einen einzelnen, didaktisch motivierten Satz von Werten; P2 zeigt, was unter extremen, teils unphysikalischen Bedingungen passiert.</p>
+          <p class="body simple-only">Ein Muster zieht sich durch alle drei Modelle: Wie stark sich das Klima erwärmt, hängt vor allem davon ab, wie gut die Erde Wärme abstrahlt. Gleichzeitig ist die Unsicherheit groß — und das ehrlich zu zeigen ist Absicht, kein Makel.</p>
+
+          <div class="warn-strip" style="margin-top: 30px;">
+            <div class="icon">◇</div>
+            <p class="t expert-only"><b>Keine dieser Zahlen ist eine Klimaprognose.</b><small>Die gesamte ZQS‑Pipeline dient der Ausbildung und der Methodenentwicklung. Sie nutzt vereinfachte Gleichungen und idealisierte Randbedingungen. Die Ergebnisse zeigen, wie physikalische Unsicherheit auf Modellergebnisse wirkt – nicht, wie sich das Klima in der Zukunft tatsächlich entwickelt. Für belastbare Klimaprojektionen sind komplexe Erdsystemmodelle und jahrzehntelange Beobachtungsdatensätze erforderlich, wie sie beispielsweise im IPCC AR6 verwendet werden.</small></p>
+            <p class="t simple-only"><b>Keine dieser Zahlen ist eine Klimavorhersage.</b><small>Diese Seite ist ein Lern- und Übungsprojekt mit stark vereinfachten Modellen. Sie zeigt, wie Unsicherheit die Ergebnisse beeinflusst — nicht, wie sich das Klima wirklich entwickeln wird. Dafür braucht es große Erdsystemmodelle und jahrzehntelange Messdaten, wie im IPCC-Bericht AR6.</small></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.5 · Juni 2026</p>
+        <p>Ergebnisse aus Export</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-ergebnisse.js"></script>
+</body>
+</html>

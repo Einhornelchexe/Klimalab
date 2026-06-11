@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — Glossar</title>
+  <meta name="description" content="Fachbegriffe der Klimamodellierung verstaendlich erklaert - von Lambda bis Surrogat." />
+  <meta property="og:title" content="Klimalabor — Glossar" />
+  <meta property="og:description" content="Fachbegriffe der Klimamodellierung verstaendlich erklaert - von Lambda bis Surrogat." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/glossar.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+  <style>
+    .search-input {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 16px;
+      padding: 10px 16px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: oklch(0.22 0.04 250 / 0.8);
+      color: var(--paper);
+      width: 100%;
+      max-width: 480px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--ember);
+    }
+    .search-input::placeholder {
+      color: var(--mute);
+    }
+    .gloss-entry {
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 24px;
+    }
+    .gloss-entry:last-child {
+      border-bottom: none;
+    }
+    .gloss-entry h3 {
+      font-family: 'Source Serif 4', serif;
+      font-weight: 500;
+      font-size: 20px;
+      color: var(--paper);
+      margin: 0 0 8px;
+    }
+    .gloss-entry p {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--paper-2);
+      margin: 6px 0;
+    }
+    .gloss-entry a {
+      color: var(--ember);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .gloss-entry a:hover {
+      text-decoration: underline;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 14px;
+      background: oklch(0.26 0.045 250 / 0.5);
+      padding: 6px 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .gloss-highlight {
+      animation: gloss-flash 1.5s ease-out;
+    }
+    @keyframes gloss-flash {
+      0% { background: oklch(0.55 0.18 50 / 0.3); }
+      100% { background: transparent; }
+    }
+  </style>
+</head>
+<body data-page="glossar">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+      <section class="hero" id="hero">
+        <div class="wrap">
+          <span class="stamp"><span class="pulse"></span>Werkzeugkasten</span>
+          <h1>Glossar</h1>
+          <p class="lead">Suchen und stöbern Sie in den Fachbegriffen des Klimalabors. Die Einträge stammen aus dem Modellbaukasten und verlinken untereinander.</p>
+        </div>
+      </section>
+
+      <section class="block" id="search">
+        <div class="wrap">
+          <input type="search" id="glossar-search" class="search-input" placeholder="Begriff suchen..." autocomplete="off">
+        </div>
+      </section>
+
+      <section class="block" id="list">
+        <div class="wrap">
+          <div id="glossar-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>775 / 775 Pflichttests</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-glossar.js"></script>
+</body>
+</html>

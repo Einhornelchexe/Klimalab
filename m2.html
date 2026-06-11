@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — M2 - 2D-TransEBM</title>
+  <meta name="description" content="M2 (TransEBM) bringt die raeumliche Dimension: Temperaturfelder, raeumliche Varianz und ein out-of-sample validiertes Surrogat." />
+  <meta property="og:title" content="Klimalabor — M2 - 2D-TransEBM" />
+  <meta property="og:description" content="M2 (TransEBM) bringt die raeumliche Dimension: Temperaturfelder, raeumliche Varianz und ein out-of-sample validiertes Surrogat." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/m2.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+  <style>
+    :root {
+      --night:    oklch(0.16 0.035 250);
+      --night-2:  oklch(0.20 0.045 250);
+      --night-3:  oklch(0.26 0.045 250);
+      --paper:    oklch(0.96 0.015 80);
+      --paper-2:  oklch(0.82 0.020 80);
+      --mute:     oklch(0.65 0.025 240);
+      --mute-2:   oklch(0.50 0.030 240);
+      --ember:    oklch(0.72 0.18 50);
+      --ember-2:  oklch(0.58 0.20 30);
+      --cyan:     oklch(0.78 0.13 220);
+      --mint:     oklch(0.80 0.10 160);
+      --violet:   oklch(0.66 0.16 290);
+      --rose:     oklch(0.74 0.19 355);
+      --rule:     oklch(0.36 0.04 250);
+      --rule-soft: oklch(0.30 0.035 250);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--night); color: var(--paper); }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .sans { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .shell { position: relative; z-index: 5; }
+    .wrap  { max-width: 1280px; margin: 0 auto; padding: 0 56px; }
+    .wrap.wide { max-width: 1440px; }
+    .wrap.narrow { max-width: 900px; }
+
+    section.hero { padding: 160px 56px 80px; position: relative; }
+    .hero .stamp { display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 14px 6px 10px; border: 1px solid oklch(0.45 0.05 250 / 0.5);
+      border-radius: 100px; font-family: 'IBM Plex Sans', sans-serif; font-size: 11px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute);
+      background: oklch(0.20 0.04 250 / 0.4); backdrop-filter: blur(6px);
+      margin-bottom: 32px; width: max-content; }
+    .hero .stamp .pulse { width: 8px; height: 8px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
+      animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.4); } }
+    .hero h1 { font-family: 'Source Serif 4', serif; font-weight: 300;
+      font-size: clamp(56px, 7.4vw, 116px); line-height: 0.94; letter-spacing: -0.024em;
+      margin: 0 0 30px; max-width: 17ch; text-wrap: balance; color: var(--paper); }
+    .hero h1 em { font-style: italic; font-weight: 300;
+      background: linear-gradient(135deg, var(--cyan) 0%, oklch(0.78 0.16 200) 50%, var(--mint) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 22px oklch(0.65 0.13 220 / 0.30)); }
+    .hero .lead { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: 21px;
+      line-height: 1.45; color: var(--paper-2); max-width: 62ch; text-wrap: pretty; margin: 0; }
+    .hero .lead em { color: var(--cyan); font-style: italic; }
+
+    .runinfo { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1100px; }
+    .runinfo .cell { padding-top: 18px; border-top: 1px solid var(--rule); min-width: 0; }
+    .runinfo .cell .k { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.18em; color: var(--mute); margin-bottom: 10px; }
+    .runinfo .cell .v { font-family: 'Source Serif 4', serif; font-weight: 300; font-style: italic;
+      font-size: clamp(26px, 2.6vw, 34px); line-height: 1; letter-spacing: -0.012em; color: var(--paper); white-space: nowrap; }
+    .runinfo .cell .v .u { font-style: normal; font-size: 0.48em; color: var(--mute); margin-left: 6px; letter-spacing: 0.02em; }
+    .runinfo .cell .n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cyan); margin-top: 8px; letter-spacing: 0.04em; }
+
+    section.block { padding: 110px 0 90px; position: relative; }
+    .eyebrow { font-family: 'IBM Plex Sans', sans-serif; text-transform: uppercase;
+      letter-spacing: 0.22em; font-size: 10.5px; font-weight: 500; color: var(--mute);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+    .eyebrow .n { font-family: 'JetBrains Mono', monospace; color: var(--cyan); }
+    .eyebrow .ln { flex: 1; height: 1px;
+      background: linear-gradient(to right, var(--rule), transparent); max-width: 220px; }
+    h2.head { font-family: 'Source Serif 4', serif; font-weight: 300;
+      font-size: clamp(36px, 4.2vw, 58px); line-height: 1.05; letter-spacing: -0.018em;
+      margin: 0 0 28px; max-width: 22ch; text-wrap: balance; color: var(--paper); }
+    h2.head em { font-style: italic; color: var(--cyan); }
+    h2.head em.ember { color: var(--ember); }
+    h2.head em.violet { color: var(--violet); }
+    h2.head em.mint { color: var(--mint); }
+    h2.head em.rose { color: var(--rose); }
+    p.body { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: 19px;
+      line-height: 1.55; color: var(--paper-2); max-width: 64ch; text-wrap: pretty; margin: 0 0 22px; }
+    p.body b { color: var(--paper); font-weight: 500; }
+    p.body em { color: var(--cyan); font-style: italic; }
+    p.body em.ember { color: var(--ember); }
+    p.body em.violet { color: var(--violet); }
+    p.body em.rose { color: var(--rose); }
+    p.body em.mint { color: var(--mint); }
+
+    .panel { border: 1px solid var(--rule); border-radius: 10px;
+      background: oklch(0.18 0.04 250 / 0.65); backdrop-filter: blur(10px);
+      padding: 28px 32px 22px; position: relative; overflow: hidden; }
+    .panel::before { content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 80% 10%, oklch(0.55 0.18 220 / 0.08), transparent 60%);
+      pointer-events: none; }
+    .panel.large { padding: 32px 36px 24px; }
+    .panel .ph { display: flex; gap: 22px; row-gap: 14px; flex-wrap: wrap; align-items: flex-end;
+      justify-content: space-between; margin-bottom: 18px; position: relative; }
+    .panel .ph .l { font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5px;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); }
+    .panel .ph .t { font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: clamp(20px, 1.7vw, 24px); color: var(--paper); margin-top: 4px; line-height: 1.18; letter-spacing: -0.01em; }
+    .panel .ph .meta { display: flex; gap: 22px; row-gap: 12px; flex-wrap: wrap; justify-content: flex-end;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; color: var(--mute); align-items: flex-end; }
+    .panel .ph .meta b { display: block; font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: 19px; color: var(--paper); margin-top: 4px; font-weight: 300; }
+    .panel .ph .meta b.cyan { color: var(--cyan); }
+    .panel .ph .meta b.ember { color: var(--ember); }
+    .panel .ph .meta small { font-family: 'IBM Plex Sans', sans-serif; font-size: 9.5px;
+      text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute-2); }
+    .panel svg { width: 100%; display: block; }
+    .panel .cap { margin-top: 18px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px;
+      line-height: 1.65; color: var(--paper-2); max-width: 92ch; font-weight: 300; position: relative; }
+    .panel .cap b { color: var(--paper); font-weight: 500; }
+    .panel .cap em { color: var(--cyan); font-style: italic; }
+    .panel .cap em.ember { color: var(--ember); font-style: italic; }
+    .panel .cap em.rose { color: var(--rose); font-style: italic; }
+    .panel .cap em.violet { color: var(--violet); font-style: italic; }
+    .panel .legend { display: flex; gap: 22px; margin-top: 16px; flex-wrap: wrap;
+      font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; color: var(--mute); }
+    .panel .legend .item { display: flex; align-items: center; gap: 8px; }
+    .panel .legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .panel .legend .ln { width: 18px; height: 2px; }
+    .panel .legend .diam { width: 10px; height: 10px; transform: rotate(45deg); }
+    .panel .legend .band { width: 18px; height: 10px; opacity: 0.4; }
+
+    .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 12px; }
+    .tile { border: 1px solid var(--rule); border-radius: 10px;
+      background: oklch(0.19 0.04 250 / 0.55); backdrop-filter: blur(8px);
+      padding: 22px 24px 20px; position: relative; overflow: hidden;
+      display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 0;
+    }
+    .tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--cyan), oklch(0.40 0.10 250 / 0)); opacity: 0.7; }
+    .tile.p0::before { background: linear-gradient(180deg, var(--mint), transparent); }
+    .tile.p1::before { background: linear-gradient(180deg, var(--ember), transparent); }
+    .tile.p2::before { background: linear-gradient(180deg, var(--rose), transparent); }
+    .tile.p2.struct::before { background: linear-gradient(180deg, var(--violet), transparent); }
+
+    .tile .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      margin-bottom: 6px; }
+    .tile .top .id-block { min-width: 0; flex: 1; }
+    .tile .top .id { font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--cyan); letter-spacing: 0.04em; }
+    .tile.p0 .top .id { color: var(--mint); }
+    .tile.p1 .top .id { color: var(--ember); }
+    .tile.p2 .top .id { color: var(--rose); }
+    .tile.p2.struct .top .id { color: var(--violet); }
+    .tile .top .title { font-family: 'Source Serif 4', serif; font-style: italic;
+      font-weight: 300; font-size: 22px; color: var(--paper); line-height: 1.18;
+      margin: 4px 0 0; letter-spacing: -0.008em; text-wrap: balance; }
+    .tile .top .tag { font-family: 'IBM Plex Sans', sans-serif; font-size: 9.5px;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      border: 1px solid var(--rule); padding: 4px 8px; border-radius: 100px;
+      color: var(--mute); white-space: nowrap; }
+    .tile.p0 .top .tag { color: var(--mint); border-color: oklch(0.50 0.10 160 / 0.5); }
+    .tile.p1 .top .tag { color: var(--ember); border-color: oklch(0.50 0.18 50 / 0.5); }
+    .tile.p2 .top .tag { color: var(--rose); border-color: oklch(0.50 0.16 15 / 0.5); }
+    .tile.p2.struct .top .tag { color: var(--violet); border-color: oklch(0.50 0.16 290 / 0.5); }
+
+    .tile .desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 300;
+      color: var(--paper-2); line-height: 1.55; margin: 12px 0 16px; max-width: 60ch; }
+    .tile .desc b { color: var(--paper); font-weight: 500; }
+    .tile .desc em { color: var(--paper); font-style: italic; }
+    .tile .axes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+    .tile .axes .ax { font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      background: oklch(0.22 0.05 250 / 0.7); color: var(--paper-2);
+      padding: 3px 8px; border-radius: 4px; letter-spacing: 0.02em;
+      border: 1px solid oklch(0.34 0.04 250 / 0.5); }
+    .tile .axes .ax.struct { color: var(--violet); border-color: oklch(0.45 0.14 290 / 0.5); }
+    .tile .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      padding: 14px 0 4px; border-top: 1px solid var(--rule-soft); }
+    .tile .stats .k { font-family: 'IBM Plex Sans', sans-serif; font-size: 9px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+    .tile .stats .v { font-family: 'Source Serif 4', serif; font-style: italic; font-weight: 300;
+      font-size: 22px; color: var(--paper); line-height: 1.1; margin-top: 4px; letter-spacing: -0.01em; }
+    .tile .stats .v .u { font-size: 0.55em; color: var(--mute); font-style: normal; margin-left: 4px; }
+    .tile .stats .v.dim { color: var(--mute); }
+    .tile svg.hist { width: 100%; display: block; margin-top: 6px; }
+    .tile .miniLegend { font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+      color: var(--mute); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .tile .miniLegend b { color: var(--paper); font-family: 'JetBrains Mono'; font-weight: 400; }
+    .tile .prov { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--mute);
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); letter-spacing: 0.02em; opacity: 0.8; }
+    .target-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+    .target-tabs .tgt-tab { font-family: 'JetBrains Mono', monospace; font-size: 10px; cursor: pointer;
+      color: var(--mute); background: transparent; border: 1px solid var(--rule); border-radius: 999px;
+      padding: 3px 11px; transition: color .15s, border-color .15s, background .15s; }
+    .target-tabs .tgt-tab:hover { color: var(--paper); border-color: var(--mute); }
+    .target-tabs .tgt-tab.active { color: oklch(0.16 0.035 250); background: var(--cyan); border-color: var(--cyan); }
+    .generic-caption { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 300;
+      font-style: italic; color: var(--mute); margin: 0 0 14px; line-height: 1.5; }
+    .generic-caption b { color: var(--paper); font-weight: 500; }
+    .generic-caption em { color: var(--paper); font-style: normal; }
+    .trunc-note { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--mute); font-style: italic; margin: 6px 0 0; opacity: 0.85; }
+
+    .diag-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; margin-top: 24px; }
+    .diag-card { border: 1px solid var(--rule); border-radius: 10px;
+      background: oklch(0.18 0.04 250 / 0.55); padding: 20px 22px 16px; }
+    .diag-card .l { font-family: 'IBM Plex Sans'; font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+    .diag-card .t { font-family: 'Source Serif 4'; font-style: italic; font-size: 20px;
+      color: var(--paper); line-height: 1.2; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .diag-card .t em { color: var(--cyan); }
+    .diag-card .v { font-family: 'Source Serif 4'; font-style: italic; font-weight: 300;
+      font-size: 32px; color: var(--paper); margin-top: 4px; letter-spacing: -0.012em; }
+    .diag-card .v .u { font-size: 0.5em; font-style: normal; color: var(--mute); margin-left: 6px; }
+    .diag-card .sub { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--mute); margin-top: 6px; }
+    .diag-card .desc { font-family: 'IBM Plex Sans'; font-size: 12px; color: var(--paper-2); line-height: 1.55;
+      margin-top: 10px; font-weight: 300; }
+    .diag-card .desc b { color: var(--paper); font-weight: 500; }
+
+    .sens-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
+    .sens-block { border: 1px solid var(--rule); border-radius: 10px;
+      background: oklch(0.18 0.04 250 / 0.55); backdrop-filter: blur(8px); padding: 24px 26px 22px; }
+    .sens-block .h { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.18em; color: var(--mute); margin-bottom: 4px; }
+    .sens-block .t { font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: 21px; color: var(--paper); line-height: 1.2; margin-bottom: 6px; letter-spacing: -0.008em; }
+    .sens-block .t em { color: var(--cyan); }
+    .sens-block .t em.ember { color: var(--ember); }
+    .sens-block .t em.violet { color: var(--violet); }
+    .sens-block .t em.rose { color: var(--rose); }
+    .sens-block .desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px;
+      color: var(--mute); line-height: 1.6; margin-bottom: 18px; font-weight: 300; }
+    .sens-block .desc b { color: var(--paper); font-weight: 500; }
+
+    .rank { display: flex; flex-direction: column; gap: 12px; }
+    .rkrow { display: grid; grid-template-columns: 130px 1fr 78px; gap: 14px; align-items: center; }
+    .rkk { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+    .rks { font-family: 'Source Serif 4', serif; font-style: italic; font-size: 19px; color: var(--paper);
+      min-width: 30px; }
+    .rkn { font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5px; color: var(--mute);
+      font-weight: 300; letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; }
+    .rkbar { position: relative; height: 7px; background: oklch(0.22 0.04 250); border-radius: 4px; overflow: hidden; }
+    .rkfill { position: absolute; left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, var(--ember-2), var(--ember));
+      box-shadow: 0 0 12px oklch(0.65 0.18 45 / 0.5); border-radius: 4px; }
+    .rkfill.cyan  { background: linear-gradient(90deg, oklch(0.4 0.12 230), var(--cyan));
+      box-shadow: 0 0 12px oklch(0.65 0.13 220 / 0.5); }
+    .rkfill.violet { background: linear-gradient(90deg, oklch(0.42 0.13 290), var(--violet));
+      box-shadow: 0 0 12px oklch(0.65 0.13 290 / 0.5); }
+    .rkfill.mint  { background: linear-gradient(90deg, oklch(0.45 0.10 160), var(--mint));
+      box-shadow: 0 0 12px oklch(0.65 0.10 160 / 0.5); }
+    .rkfill.rose  { background: linear-gradient(90deg, oklch(0.42 0.13 15), var(--rose));
+      box-shadow: 0 0 12px oklch(0.70 0.16 15 / 0.5); }
+    .rkfill.dim   { background: linear-gradient(90deg, oklch(0.32 0.04 250), oklch(0.45 0.04 250));
+      box-shadow: none; opacity: 0.7; }
+    .rkv { font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right; color: var(--paper-2); }
+
+    .take { margin-top: 50px; padding: 28px 32px; border-radius: 10px;
+      background: oklch(0.22 0.06 220 / 0.18); border: 1px solid oklch(0.50 0.10 220 / 0.45);
+      display: grid; grid-template-columns: 60px 1fr; gap: 22px; align-items: center;
+      backdrop-filter: blur(8px); }
+    .take .icon { font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: 38px; color: oklch(0.78 0.13 220); text-align: center; line-height: 1; }
+    .take .t { font-family: 'Source Serif 4', serif; font-size: 19px; color: var(--paper);
+      line-height: 1.45; margin: 0; }
+    .take .t b { color: oklch(0.85 0.14 220); font-weight: 500; }
+    .take .t em { font-style: italic; color: var(--mint); }
+    .take .t small { display: block; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px;
+      color: var(--paper-2); font-weight: 300; margin-top: 10px; line-height: 1.6; }
+
+    .close-block { text-align: center; padding: 160px 56px 100px; position: relative; }
+    .close-block .sig { font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.24em; text-transform: uppercase; color: var(--mute); }
+    .close-block .sig::before, .close-block .sig::after { content: "—"; margin: 0 14px; opacity: 0.4; }
+    .close-block h2 { font-family: 'Source Serif 4', serif; font-weight: 300; font-style: italic;
+      font-size: clamp(30px, 3.6vw, 52px); line-height: 1.15; max-width: 26ch;
+      margin: 28px auto 28px; color: var(--paper); text-wrap: balance; letter-spacing: -0.014em; }
+    .close-block h2 em { background: linear-gradient(135deg, var(--cyan) 0%, var(--mint) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .close-block p { font-family: 'IBM Plex Sans', sans-serif; font-size: 13.5px;
+      color: var(--mute); max-width: 62ch; margin: 0 auto; font-weight: 300; line-height: 1.7; }
+
+    .grid-viz { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+    .grid-viz .scale { display: grid; grid-template-columns: 130px 1fr 100px; gap: 14px; align-items: center; }
+    .grid-viz .scale .label { font-family: 'IBM Plex Sans'; font-size: 11.5px; color: var(--paper-2); }
+    .grid-viz .scale .label b { display: block; font-family: 'Source Serif 4'; font-style: italic; font-size: 18px; color: var(--paper); margin-top: 2px; }
+    .grid-viz .scale .bar { position: relative; height: 28px; border-radius: 4px;
+      background: oklch(0.20 0.04 250); overflow: hidden; border: 1px solid var(--rule); }
+    .grid-viz .scale .bar .dots { position: absolute; inset: 0; display: flex; align-items: center; }
+    .grid-viz .scale .bar .dots .d { flex: 1; height: 16px; border-right: 1px solid oklch(0.32 0.04 250 / 0.55); }
+    .grid-viz .scale .num { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--cyan); text-align: right; }
+
+    .fieldph { position: relative; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+      background:
+        repeating-linear-gradient(135deg, oklch(0.22 0.05 250 / 0.5) 0 10px, oklch(0.18 0.04 250 / 0.5) 10px 20px);
+      aspect-ratio: 2 / 1; display: grid; place-items: center; }
+    .fieldph .note { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mute);
+      background: oklch(0.14 0.03 250 / 0.78); padding: 8px 14px; border-radius: 6px; border: 1px solid var(--rule-soft);
+      text-align: center; line-height: 1.7; }
+    .fieldph .note b { color: var(--paper-2); font-weight: 400; }
+
+    .co2tab { width: 100%; border-collapse: collapse; margin-top: 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .co2tab th, .co2tab td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--rule-soft); }
+    .co2tab th { font-family: 'IBM Plex Sans', sans-serif; font-size: 9.5px; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--mute); font-weight: 500; }
+    .co2tab td:first-child, .co2tab th:first-child { text-align: left; color: var(--paper-2); }
+    .co2tab tr.ref td { color: var(--cyan); background: oklch(0.22 0.06 220 / 0.16); }
+    .co2tab .u { color: var(--mute); }
+
+    @media (max-width: 1200px) {
+      .panel { padding: 22px 22px 18px; }
+      .panel .ph .meta { max-width: 70%; }
+      .tiles { grid-template-columns: 1fr; }
+      .diag-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+      .runinfo { grid-template-columns: repeat(2, 1fr); }
+      .sens-pair { grid-template-columns: 1fr; }
+      .wrap, nav.top, section.hero { padding-left: 22px; padding-right: 22px; }
+      nav.top .links a { display: none; }
+      nav.top .links a.cur { display: inline; }
+      .tile .stats { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body data-page="m2">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+
+<section class="hero" id="overview">
+  <div class="wrap">
+    <span class="stamp"><span class="pulse"></span>M2 · <span id="hero-manifest-count">7</span> Manifeste · 2D / TransEBM · <span id="hero-date">2026-05-21</span></span>
+    <h1>Ein Modell mit <em>Geographie</em>.</h1>
+    <p class="lead">M2 ist ein 2-dimensionales Energiebilanz-Modell, gekoppelt an <em>TransEBM</em> — die Erdoberfläche wird zur <em>Fläche</em> aus Breite × Länge, mit echter Land-See-Maske und Eismaske. Damit gewinnt M2 eine Diagnostik, die kein 1D-Modell haben kann: die <em>räumliche Varianz σ²</em> des vollen Feldes. Und die Polar-Amplifikation, in M1 noch negativ, wird hier <em>positiv</em>. Diese Seite legt alle M2-Manifeste nebeneinander — und zeigt, wo die zweite Dimension neue Antworten bringt und wo zwei Manifeste degenerieren.</p>
+
+    <div class="runinfo">
+      <div class="cell">
+        <div class="k">Manifeste · gesamt</div>
+        <div class="v" id="runinfo-manifests">7</div>
+        <div class="n" id="runinfo-manifests-detail">1 × P0 · 2 × P1 · 4 × P2</div>
+      </div>
+      <div class="cell">
+        <div class="k">Samples · gesamt</div>
+        <div class="v" id="runinfo-samples">3 515</div>
+        <div class="n" id="runinfo-samples-detail">siehe Manifeste</div>
+      </div>
+      <div class="cell">
+        <div class="k">Auflösung</div>
+        <div class="v">2D<span class="u">· Breite × Länge</span></div>
+        <div class="n">TransEBM · Land-See-Maske</div>
+      </div>
+      <div class="cell">
+        <div class="k">Solver · Erfolg</div>
+        <div class="v">100 <span class="u">%</span></div>
+        <div class="n">keine Failures · alle Läufe</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §01 – Konzept -->
+<section class="block" id="konzept">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 01</span> Konzept &middot; M1 → M2 &middot; <em style="color:var(--paper);">von der Linie zur Fläche</em> <span class="ln"></span></div>
+    <h2 class="head">Die zweite Dimension bringt eine <em class="mint">neue Diagnostik</em> — und kehrt eine alte um.</h2>
+    <p class="body expert-only">M1 löste die Wärmebilanz entlang der <b>Breite</b> auf (65 Ringe). M2 löst sie über die volle <b>Fläche</b> — Breite und Länge — und koppelt dafür an <b>TransEBM</b>, ein etabliertes diffusives 2D-EBM mit realer Land-See-Verteilung. Daraus fallen Größen heraus, die ein zonales Modell prinzipiell nicht kennt:</p>
+    <p class="body simple-only">M1 rechnete entlang der Breite (vom Äquator zum Pol). M2 rechnet über die ganze Fläche — Breite UND Länge — mit TransEBM, einem etablierten 2D-Klimamodell mit echter Land-Meer-Verteilung. Daraus fallen Größen ab, die ein reines Breiten-Modell gar nicht kennen kann:</p>
+    <div class="diag-row">
+      <div class="diag-card">
+        <div class="l">2D-only &middot; neue Achse</div>
+        <div class="t">Räumliche <em>Varianz</em> σ²</div>
+        <div class="v">299.8<span class="u">K²</span></div>
+        <div class="sub">P0-Anker · Var(T) über das Feld</div>
+        <div class="desc expert-only">Die Varianz der Temperatur über <b>alle</b> Zellen — nicht nur Äquator-zu-Pol, sondern auch Land gegen Ozean. Sie misst, wie <b>heterogen</b> das Klima räumlich ist. In M1 nicht definierbar.</div>
+        <div class="desc simple-only">Wie ungleich die Temperatur über die ganze Karte verteilt ist — nicht nur Äquator-zu-Pol, sondern auch Land gegen Ozean. Ein Maß für die räumliche Vielfalt. In M1 gar nicht messbar.</div>
+      </div>
+      <div class="diag-card">
+        <div class="l">Vorzeichen kehrt um</div>
+        <div class="t">Polar-<em>Amplifikation</em> &gt; 0</div>
+        <div class="v">+17.8<span class="u">×</span></div>
+        <div class="sub">P0-Anker · ΔT_pol / ΔT_glob</div>
+        <div class="desc expert-only">In M1-P0 war PA <em>negativ</em> (Diffusion dämpfte den Pol). In M2 ist sie <b>klar positiv</b> — die 2D-Eis-Albedo-Geometrie und der TransEBM-Transport lassen den Pol <em>stärker</em> reagieren. Das ist das klassische Bild.</div>
+        <div class="desc simple-only">In M1 war die Pol-Verstärkung negativ (die Geometrie dämpfte den Pol). In M2 ist sie klar positiv — die Karte mit Eis und Land-Meer lässt den Pol stärker reagieren. Das ist das vertraute Bild.</div>
+      </div>
+      <div class="diag-card">
+        <div class="l">2D-only &middot; Geographie</div>
+        <div class="t">Echte <em>Land-See</em>-Maske</div>
+        <div class="v">world_mask<span class="u"></span></div>
+        <div class="sub">+ ice_mask · feldbasiert</div>
+        <div class="desc expert-only">M2 trägt eine reale Kontinentverteilung und eine Eismaske als <b>Feld-Achsen</b>. Wärmekapazität und Albedo variieren räumlich — Ozean träge, Land schnell. Das erzeugt die Längen-Struktur, die σ² einfängt.</div>
+        <div class="desc simple-only">M2 kennt echte Kontinente und eine Eis-Karte. Wärmespeicherung und Rückstrahlung sind von Ort zu Ort verschieden — Ozean träge, Land schnell. Das erzeugt die Vielfalt, die σ² misst.</div>
+      </div>
+    </div>
+    <p class="body expert-only" style="margin-top: 28px;">Zwei Manifeste fallen dabei aus dem Raster — und das ist selbst ein Befund: <em>M2_P1</em> ist <em class="ember">degeneriert</em> (die einzige geöffnete Achse hat keinen Effekt), und die Strukturvariante <em class="violet">M2_P2_ice_ebm</em> erscheint im aktuellen Export ziffergleich mit dem Stress-Lauf. Beides wird unten transparent markiert.</p>
+    <p class="body simple-only" style="margin-top: 28px;">Zwei Manifeste fallen aus dem Rahmen — und das ist selbst eine Erkenntnis: Bei einem hat die einzige geöffnete Stellschraube keine Wirkung, bei einem anderen sind die Zahlen im aktuellen Export identisch mit dem Stress-Lauf. Beides ist unten ehrlich markiert.</p>
+  </div>
+</section>
+
+<!-- §02 – Forest dT -->
+<section class="block" id="forest">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 02</span> ΔT_glob &middot; alle M2-Manifeste im Vergleich <span class="ln"></span></div>
+    <h2 class="head">Sieben Manifeste, <em class="ember">ein</em> Anker — und ein degenerierter Punkt.</h2>
+    <p class="body expert-only">Forest-Plot der globalen Mitteltemperaturänderung ΔT_glob. q05–q95 als Whisker, q50 als Punkt; der P0-Anker als gestrichelte Linie. Anders als in M1 bleibt M2 <em>nahe am Anker</em>: das 2D-Modell mit Standard-Bundles ist robust. P0 und P1 sitzen bei <b>−0.99 K</b>, die P2-Stresstests öffnen die Spanne auf <b>−2 … +2 K</b>.</p>
+    <p class="body simple-only">Die Spanne der weltweiten Erwärmung über alle Manifeste. Anders als M1 bleibt M2 nah an der Referenz — mit Standard-Einstellungen ist das 2D-Modell stabil. Erst die Stresstests öffnen die Spanne deutlich.</p>
+    <div class="panel large">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M2/01 · Forest plot ΔT_glob</div>
+          <div class="t">q05 — q50 — q95 für alle Manifeste · P0 als Anker.</div>
+        </div>
+        <div class="meta" id="forest-dT-meta">
+          <div>Spannweite q50<b class="ember">−0.99 … −0.28 K</b><small>Mediane eng beieinander</small></div>
+          <div>P0-Anker<b class="cyan" id="forest-dT-p0-val">−0.99 K</b><small>Referenz</small></div>
+          <div>P2-Tail<b>−2.9 … +3.7 K</b><small>Stress-Extreme</small></div>
+        </div>
+      </div>
+      <svg id="forest-dT" viewBox="0 0 1280 460"></svg>
+      <div class="legend">
+        <div class="item"><span class="diam" style="background: var(--mint);"></span> P0 — deterministisch (1 Wert)</div>
+        <div class="item"><span class="dot" style="background: var(--ember);"></span> P1 — plausible Unsicherheit (1 000 Samples)</div>
+        <div class="item"><span class="dot" style="background: var(--rose);"></span> P2 — Stresstest / CO₂-Sweep</div>
+        <div class="item"><span class="dot" style="background: var(--violet);"></span> P2 — explizite Strukturvariante</div>
+        <div class="item"><span class="ln" style="background: var(--cyan); border-top: 1px dashed var(--cyan);"></span> P0-Referenz</div>
+      </div>
+      <p class="cap expert-only"><b>Lesart.</b> <em class="ember">M2_P1</em> (Whisker-los) ist der degenerierte Fall — 1 000 Samples, aber identischer Wert, weil die einzige offene Achse CO₂_s bei CO₂ = CO₂_ref wirkungslos ist. <em>M2_P1_broad</em> öffnet die wirksamen Knöpfe und liefert die schmale, gut konditionierte Wolke (q05–q95 = −1.39 … −0.53 K). Die P2-Strukturvarianten verschieben den Median nur leicht ins Positive; <em class="violet">M2_P2_orig</em> bleibt am kältesten. <em class="rose">M2_P2_co2_response</em> reicht durch die fünf CO₂-Szenarien von −2.0 bis +0.1 K.</p>
+      <p class="cap simple-only"><b>Lesart.</b> Ein Manifest zeigt keinen einzigen Balken — alle 1000 Durchläufe liefern denselben Wert, weil seine einzige Stellschraube am Referenzpunkt wirkungslos ist. Erst die breite Variante öffnet die wirksamen Regler und liefert eine schmale, saubere Spanne. Die Stresstests verschieben den Mittelwert nur leicht.</p>
+    </div>
+    <div class="panel large" style="margin-top: 26px;">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M2/01b · Forest plot T_glob (absolut)</div>
+          <div class="t">Dasselbe in absoluten °C statt als Anomalie.</div>
+        </div>
+        <div class="meta"><div>P0-Anker<b class="cyan">12.68 °C</b><small>Referenz-Niveau</small></div></div>
+      </div>
+      <svg id="forest-gmt" viewBox="0 0 1280 460"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> Während ΔT_glob die Änderung gegenüber dem P0-Anker zeigt, steht hier das absolute Niveau T_glob in °C. P0/P1 liegen bei <b>12.68 °C</b>; die P2-Stresstests öffnen das Niveau auf rund <b>11 … 16 °C</b>. Identische Information, nur in absoluter statt relativer Skala.</p>
+      <p class="cap simple-only"><b>Lesart.</b> Dieselben Manifeste, aber als echte Temperatur in °C statt als Differenz. Der Referenzlauf liegt bei rund 12,7 °C; die Stresstests reichen etwa von 11 bis 16 °C.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §03 – σ²-Forest -->
+<section class="block" id="var">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 03</span> Räumliche Varianz σ² &middot; die <em style="color:var(--paper);">neue</em> Diagnostik <span class="ln"></span></div>
+    <h2 class="head">σ² misst, wie <em class="cyan">ungleich</em> die Welt verteilt ist.</h2>
+    <p class="body expert-only">Die räumliche Varianz ist M2s charakteristische Größe: die Varianz der Gleichgewichtstemperatur über <em>alle</em> Zellen des 2D-Feldes. Sie steigt, wenn das Klima kontrastreicher wird — heißere Tropen, kältere Pole, schärfere Land-See-Kontraste. Diese Diagnostik sortiert die Manifeste nach <em>Struktur</em>, nicht nach Mitteltemperatur.</p>
+    <p class="body simple-only">Die räumliche Vielfalt ist M2s eigene Kenngröße: Wie stark schwanken die Temperaturen über die Karte? Sie steigt, wenn das Klima kontrastreicher wird — heißere Tropen, kältere Pole, schärfere Land-Meer-Gegensätze. Sie sortiert die Manifeste nach Struktur, nicht nach Durchschnittstemperatur.</p>
+    <div class="panel large">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M2/02 · Forest plot σ²</div>
+          <div class="t">Varianz des vollen 2D-Temperaturfeldes · K².</div>
+        </div>
+        <div class="meta" id="forest-sv-meta">
+          <div>P0-Anker<b class="cyan">299.8 K²</b><small>Referenz-Heterogenität</small></div>
+          <div>Maximum q50<b class="violet" id="forest-sv-max">413.5 K²</b><small>M2_P2_orig</small></div>
+          <div>CO₂-Sweep<b>eingefroren</b><small>σ² ≈ const · 299.8</small></div>
+        </div>
+      </div>
+      <svg id="forest-sv" viewBox="0 0 1280 460"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> Drei Befunde: <em>(1)</em> <em class="violet">M2_P2_orig</em> hat mit Abstand die höchste Varianz (413 K²) — die originale TransEBM-Parametrisierung transportiert weniger Wärme polwärts, also wird das Feld kontrastreicher. <em>(2)</em> Die Stress-Manifeste streuen moderat um 309 K². <em>(3)</em> <em class="rose">M2_P2_co2_response</em> hat eine <em>verschwindende</em> σ²-Spanne (299.75 … 299.79): reines CO₂-Forcing verschiebt das Temperatur-<em>Niveau</em>, lässt die räumliche <em>Struktur</em> aber unberührt — exakt wie der Gradient.</p>
+      <p class="cap simple-only"><b>Lesart.</b> Drei Dinge: Eine Variante ist mit Abstand am kontrastreichsten — sie transportiert weniger Wärme zu den Polen, also wird die Karte ungleicher. Die Stresstests streuen mäßig. Und der reine CO₂-Sweep ändert die räumliche Vielfalt fast gar nicht: Mehr CO₂ hebt das Temperatur-Niveau, lässt das Muster aber unberührt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §04 – 2D-Feld -->
+<section class="block" id="geo">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 04</span> Auflösung &middot; vom Punkt über die Linie zur <em style="color:var(--paper);">Fläche</em> <span class="ln"></span></div>
+    <h2 class="head">M0 ist ein Punkt, M1 eine Linie — M2 ist eine <em class="cyan">Karte</em>.</h2>
+    <p class="body expert-only">Die Modellhierarchie der ZQS-Pipeline ist eine Treppe der Ortsauflösung. M0 löst die Energiebilanz in einem einzigen global gemittelten Punkt; M1 in 65 Breitenringen; M2 über ein volles 2D-Gitter aus Breite × Länge, gerechnet von TransEBM. Erst die Fläche erlaubt Land-See-Kontraste und damit die räumliche Varianz.</p>
+    <p class="body simple-only">Die drei Modelle sind eine Treppe der Ortsauflösung: M0 ein einziger Punkt, M1 65 Breitenringe, M2 ein volles Gitter aus Breite × Länge. Erst die Fläche bringt Land-Meer-Gegensätze — und damit die räumliche Vielfalt.</p>
+
+    <div class="grid-viz" style="margin-top: 22px;">
+      <div class="scale">
+        <div class="label">M0 · 0D<b>1 Punkt</b></div>
+        <div class="bar"><div class="dots"></div></div>
+        <div class="num">N = 1</div>
+      </div>
+      <div class="scale">
+        <div class="label">M1 · 1D<b>65 Breitenringe</b></div>
+        <div class="bar"><div class="dots" data-dots="65"></div></div>
+        <div class="num">N_x = 65</div>
+      </div>
+      <div class="scale">
+        <div class="label">M2 · 2D<b>Breite × Länge</b></div>
+        <div class="bar"><div class="dots" data-dots="65"></div></div>
+        <div class="num">2D-Gitter</div>
+      </div>
+    </div>
+
+    <div class="diag-row" style="margin-top: 30px; grid-template-columns: 1.2fr 1fr;">
+      <div class="panel">
+        <div class="ph"><div><div class="l">FIG · M2/03 · TransEBM-Temperaturfeld</div><div class="t">Gleichgewichts-T(lat, lon) eines Samples.</div></div></div>
+        <img id="field-hero" src="" alt="2D Temperaturfeld" style="width:100%; max-height:400px; object-fit:contain; background:var(--night-2); border-radius:6px; margin-bottom:12px;">
+        <div class="field-canvas-wrap" style="position:relative;">
+          <canvas id="field-canvas" width="640" height="320" style="width:100%; border-radius:6px; background:var(--night-2);"></canvas>
+          <div class="didaktik-overlay" id="field-overlay"></div>
+        </div>
+        <div style="margin-top:8px;">
+          <select id="field-select" style="font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 8px; background:var(--night); color:var(--paper); border:1px solid var(--rule); border-radius:4px;"></select>
+        </div>
+        <p class="cap expert-only" id="field-caption" style="margin-top: 14px;">Jeder Sample legt ein vollständiges 2D-Feld ab. Die Skalar-Diagnostiken dieser Seite — ΔT, σ², Gradient, Polar-Amplifikation — sind <b>aus</b> diesem Feld abgeleitet. Das Feld selbst liegt als NetCDF vor und wird als gerendertes PNG und interaktive Heatmap gezeigt.</p>
+        <p class="cap simple-only" style="margin-top: 14px;">Jeder Durchlauf hinterlässt eine vollständige Temperatur-Karte. Alle Kennzahlen dieser Seite sind aus solchen Karten abgeleitet. Unten kannst du verschiedene Karten durchschalten.</p>
+      </div>
+      <div class="diag-card">
+        <div class="l">Warum 2D zählt</div>
+        <div class="t">Länge bringt <em>Land gegen Ozean</em></div>
+        <div class="desc expert-only" style="margin-top: 14px;">Ein zonales Modell mittelt über alle Längengrade — Kontinente verschwinden. M2 behält sie: über die <b>world_mask</b> bekommt jede Zelle ihre eigene Wärmekapazität (Ozean träge, Land schnell) und Albedo. Daraus entsteht eine Längen-Struktur, die <b>nur</b> die räumliche Varianz σ² einfängt — der meridionale Gradient allein sieht sie nicht.</div>
+        <div class="desc simple-only" style="margin-top: 14px;">Ein reines Breiten-Modell mittelt über alle Längengrade — Kontinente verschwinden. M2 behält sie: Jede Zelle bekommt ihre eigene Wärmespeicherung (Ozean träge, Land schnell) und Rückstrahlung. So entsteht eine West-Ost-Struktur, die nur die räumliche Vielfalt einfängt.</div>
+        <div class="desc expert-only" style="margin-top: 14px;">Die <b>ice_mask</b> kommt als zweite Feld-Achse hinzu und koppelt in der Strukturvariante <em class="violet">M2_P2_ice_ebm</em> an die temperaturabhängige Albedo.</div>
+        <div class="desc simple-only" style="margin-top: 14px;">Dazu kommt eine Eis-Karte als zweite Achse, die in einer Struktur-Variante an die temperaturabhängige Rückstrahlung gekoppelt ist.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §05 – Gradient / PA -->
+<section class="block" id="pa">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 05</span> Gradient &amp; Polar-Amplifikation &middot; <em style="color:var(--paper);">geerbte</em> Diagnostiken <span class="ln"></span></div>
+    <h2 class="head">Was M1 begann, führt M2 in der <em class="cyan">Fläche</em> weiter.</h2>
+    <p class="body expert-only">Äquator-zu-Pol-Gradient und Polar-Amplifikation übernimmt M2 von M1 — jetzt aus dem 2D-Feld berechnet. Der Gradient sortiert sauber nach Struktur; die Polar-Amplifikation bleibt die <em>fragilste</em> Größe, weil sie ein Verhältnis ist und ausbricht, sobald ihr Nenner gegen Null geht.</p>
+    <p class="body simple-only">Den Äquator-Pol-Unterschied und die Pol-Verstärkung übernimmt M2 von M1 — jetzt aus der Karte berechnet. Der Unterschied sortiert sauber; die Pol-Verstärkung bleibt die heikelste Größe, weil sie ein Verhältnis ist und ausbricht, sobald ihr Nenner gegen Null geht.</p>
+
+    <div class="panel large" style="margin-top: 20px;">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M2/04 · Forest plot Äq.→Pol-Gradient</div>
+          <div class="t">Wie stark trennt die Fläche Tropen vom Pol?</div>
+        </div>
+        <div class="meta" id="forest-grad-meta">
+          <div>P0-Anker<b class="cyan">46.7 K</b><small>Standard-Bundles</small></div>
+          <div>Maximum q50<b class="violet">54.5 K</b><small>M2_P2_orig</small></div>
+        </div>
+      </div>
+      <svg id="forest-grad" viewBox="0 0 1280 460"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> Wie σ² trennt der Gradient die <em class="violet">orig</em>-Parametrisierung (54.5 K) klar vom Rest (≈ 46–48 K). <em class="rose">M2_P2_co2_response</em> hat einen praktisch <em>punktförmigen</em> Gradient (46.6598 … 46.6628 K über alle 15 Szenarien): CO₂-Forcing rührt die Geometrie nicht an. Das ist die 2D-Bestätigung des M1-Befunds — Niveau und Form sind getrennte Größen.</p>
+      <p class="cap simple-only"><b>Lesart.</b> Wie bei der räumlichen Vielfalt sticht eine Variante klar heraus. Der reine CO₂-Sweep dagegen ändert den Äquator-Pol-Unterschied praktisch nicht — eine Bestätigung des M1-Befunds: Niveau und Form sind getrennte Dinge.</p>
+    </div>
+
+    <div class="panel large" style="margin-top: 26px;">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M2/05 · Forest plot Polar-Amplifikation</div>
+          <div class="t">Reagiert der Pol stärker als das globale Mittel?</div>
+        </div>
+        <div class="meta" id="forest-pa-meta">
+          <div>P0-Anker<b class="cyan">+17.8×</b><small>positiv · klassisch</small></div>
+          <div>P2-Tails<b>±[1500…3600]×</b><small>numerische Ausreißer · geclippt</small></div>
+        </div>
+      </div>
+      <svg id="forest-pa" viewBox="0 0 1280 460"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> Der <em class="mint">P0-Anker</em> ist mit <b>+17.8×</b> deutlich positiv — die Umkehr gegenüber M1, wo P0 bei −3.8× lag. Die zweite Dimension plus TransEBM-Transport lassen den Pol stärker reagieren. Bei den P2-Stresstests bricht das Verhältnis aus: sobald ΔT_glob nahe Null liegt, explodiert ΔT_pol/ΔT_glob — die Whisker reichen real bis ±3 600× und sind hier am Achsenrand geclippt. Der <em>Median</em> bleibt mit 10–15× aussagekräftig, die Quantile sind es nicht.</p>
+      <p class="cap simple-only"><b>Lesart.</b> Hier ist die Pol-Verstärkung deutlich positiv — die Umkehrung gegenüber M1. Die Fläche plus der Wärmetransport lassen den Pol stärker reagieren. In den Stresstests bricht das Verhältnis aus: Liegt die globale Erwärmung nahe Null, explodiert der Quotient ins Absurde. Der Mittelwert bleibt aussagekräftig, die Extremwerte nicht.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §06 – CO2 response -->
+<section class="block" id="co2">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 06</span> CO₂-Antwort &middot; <em style="color:var(--paper);">echter</em> 15-Punkte-Sweep <span class="ln"></span></div>
+    <h2 class="head">Fünf CO₂-Stufen, drei Forcing-Konventionen — und ein <em class="cyan">Kreuzungspunkt</em>.</h2>
+    <p class="body expert-only">Das Manifest <em class="rose">M2_P2_co2_response</em> rechnet das volle kartesische Produkt: CO₂ ∈ {185, 264, 315, 369, 560} ppm × CO₂_s ∈ {5.35 Myhre, 3.93 AR6-ERF, 3.99 Etminan} = 15 deterministische Läufe. Es isoliert sauber das CO₂-Forcing-Trio; alle anderen Achsen bleiben auf P0-Default. Das Ergebnis ist eine echte, reproduzierbare CO₂-Antwortkurve.</p>
+    <p class="body simple-only">Dieses Manifest rechnet alle Kombinationen durch: fünf CO₂-Mengen mal drei verschiedene Forcing-Formeln = 15 feste Läufe. Es isoliert sauber die Wirkung des CO₂, alles andere bleibt auf Standard. Ergebnis: eine echte, wiederholbare CO₂-Antwortkurve.</p>
+
+    <div class="panel large" style="margin-top: 22px;">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M2/06 · CO₂-Antwortkurve · n = 15</div>
+          <div class="t">T_glob über fünf CO₂-Szenarien, je drei Forcing-Konventionen.</div>
+        </div>
+        <div class="meta" id="co2-meta">
+          <div>Spannweite<b class="ember">11.34 → 14.13 °C</b><small>185 → 560 ppm</small></div>
+          <div>bei CO₂ = CO₂_ref<b class="cyan">identisch</b><small>ln(CO₂/CO₂_ref) = 0</small></div>
+        </div>
+      </div>
+      <svg id="co2-curve" viewBox="0 0 1280 520"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> Die drei Forcing-Konventionen <em>kreuzen sich exakt bei 315 ppm</em> (= CO₂_ref): dort ist ln(CO₂/CO₂_ref) = 0, also liefern alle drei CO₂_s-Werte byte-identisch 12.6814 °C. Das ist die direkte numerische Bestätigung der CO₂_s-Degeneriertheit von <em class="ember">M2_P1</em> aus §02. Links davon (CO₂ &lt; ref) <em>kühlt</em> stärkeres CO₂_s, rechts davon <em>wärmt</em> es — das multiplikative Wechselspiel CO₂_s · ln(CO₂/CO₂_ref). Über den gesamten Bereich verschiebt sich T_glob um <b>≈ 2.8 K</b>.</p>
+      <p class="cap simple-only"><b>Lesart.</b> Die drei Forcing-Formeln treffen sich genau am Referenzpunkt (315 ppm) — dort liefern alle exakt denselben Wert. Das erklärt direkt, warum die CO₂-Stellschraube am Referenzpunkt wirkungslos war. Links davon kühlt eine stärkere Formel, rechts wärmt sie. Über den ganzen Bereich verschiebt sich die Temperatur um knapp 3 Grad.</p>
+
+      <table class="co2tab" id="co2-table">
+        <thead><tr><th>CO₂ [ppm]</th><th>5.35 · Myhre</th><th>3.93 · AR6-ERF</th><th>3.99 · Etminan</th></tr></thead>
+        <tbody id="co2-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- §07 – P0 tiles -->
+<section class="block" id="p0">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 07</span> P0 &middot; Referenzlauf <span class="ln"></span></div>
+    <h2 class="head">P0 ist der <em class="mint">Anker</em>, gegen den alle anderen Manifeste verglichen werden.</h2>
+    <p class="body expert-only">Ein P0-Manifest. Standard-TransEBM mit <b>ziegler_2021_p0</b>-Bundles, CO₂ = CO₂_ref = 315 ppm, alle Knöpfe fest. Liefert T_glob = <b>12.68 °C</b>, ΔT = <b>−0.99 K</b>, Gradient = <b>46.7 K</b>, Polar-Amplifikation = <b>+17.8×</b>, räumliche Varianz σ² = <b>299.8 K²</b>. Der saubere stationäre Zustand des 2D-EBM.</p>
+    <p class="body simple-only">Der Referenzlauf: Standard-Einstellungen, CO₂ am Referenzwert, alle Regler fest. Er liefert die saubere, ausgependelte 2D-Welt — der Anker, gegen den alle anderen Manifeste gemessen werden.</p>
+    <div class="tiles" id="tiles-p0"></div>
+  </div>
+</section>
+
+<!-- §08 – P1 tiles -->
+<section class="block" id="p1">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 08</span> P1 &middot; plausible Unsicherheit <span class="ln"></span></div>
+    <h2 class="head">P1 öffnet die Knöpfe — und einer davon ist <em class="ember">wirkungslos</em>.</h2>
+    <p class="body expert-only">Zwei P1-Manifeste à 1 000 LHS-Samples. <em>M2_P1</em> (kanonisch) öffnet nur CO₂_s — das bei CO₂ = CO₂_ref keinen Effekt hat, weshalb die Wolke zu einem <b>Punkt kollabiert</b>. <em>M2_P1_broad</em> öffnet zusätzlich A_ref, B_damping und S₀ und liefert die eigentliche Unsicherheits-Wolke; ein Ridge-Surrogat erklärt sie zu <b>&gt; 99.9 %</b>.</p>
+    <p class="body simple-only">Zwei Unsicherheits-Manifeste mit je 1000 Durchläufen. Das erste öffnet nur eine Stellschraube, die am Referenzpunkt nichts bewirkt — deshalb kollabiert seine Wolke zu einem Punkt. Erst die breite Variante öffnet die wirksamen Regler und liefert die echte Unsicherheits-Wolke.</p>
+    <div class="tiles" id="tiles-p1"></div>
+  </div>
+</section>
+
+<!-- §09 – P2 tiles -->
+<section class="block" id="p2">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 09</span> P2 &middot; Stresstests &amp; Strukturvarianten <span class="ln"></span></div>
+    <h2 class="head">P2 ist <em class="rose">absichtlich</em> jenseits der Plausibilität.</h2>
+    <p class="body expert-only">Vier P2-Manifeste. Zwei <b>Parameter-Sweeps</b> mit demselben Modell-Skelett — <em class="rose">M2_P2</em> (breite Knöpfe) und <em class="rose">M2_P2_co2_response</em> (CO₂-Achse, full_factorial). Zwei <b>Strukturvarianten</b> mit verändertem Modell — <em class="violet">M2_P2_ice_ebm</em> (Eis-Albedo-Rückkopplung) und <em class="violet">M2_P2_orig</em> (originale TransEBM-Parametrisierung).</p>
+    <p class="body simple-only">Vier Stresstest-Manifeste: Zwei drehen nur die Regler weit auf (einmal breit, einmal entlang der CO₂-Achse). Zwei bauen das Modell um — eines mit aktiver Eis-Rückkopplung, eines mit der originalen TransEBM-Bauweise.</p>
+    <div class="tiles" id="tiles-p2"></div>
+  </div>
+</section>
+
+<!-- §10 – Sensitivity -->
+<section class="block" id="sens">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 10</span> Sensitivität &middot; welche Schraube dreht die <em style="color:var(--paper);">Antwort</em>? <span class="ln"></span></div>
+    <h2 class="head">Ein Ridge-Surrogat zeigt: <em class="ember">B</em> dominiert, <em class="cyan">CO₂</em> skaliert.</h2>
+    <p class="body expert-only">Auf <em>M2_P1_broad</em> wurde ein Ridge-Surrogat gefittet. Die hier gezeigten Koeffizienten stammen aus dem breiten 1000-Sample-MC-Fit (Trainings-r² ≈ 0.993–0.999; das Backend kennzeichnet genau diesen Fit ehrlich mit <em>existing_mc_not_lhs_design</em>). Unabhängig davon ist das Surrogat <b>out-of-sample validiert</b>: auf einem eigenen LHS-100-Design ergibt ein Holdout- und 5-fach-Kreuzvalidierungs-Test <b>r²_test ≈ 0.9995</b> über alle vier Targets (Validierungslauf <em>lhs_100_validation</em>). Das Surrogat generalisiert also nachweislich — die Koeffizienten bleiben dennoch <b>lokale lineare Sensitivitäten, keine Klimaprognose</b>. Auf <em>M2_P2_co2_response</em> liefert dasselbe Verfahren die CO₂-Sensitivität (nur 15 Läufe, Trainings-r² ≈ 0.91–0.95, nicht separat out-of-sample geprüft).</p>
+    <p class="body simple-only">Auf das breite Unsicherheits-Manifest wurde ein einfaches Ersatzmodell gelegt. Es trifft nicht nur die Trainingsdaten fast perfekt, sondern besteht auch einen echten Test auf <b>neue, ungesehene Daten</b> (r²-Test ≈ 0.9995) — es verallgemeinert also verlässlich. Die Kennzahlen zeigen, welche Stellschraube wie stark zieht; eine Vorhersage der echten Zukunft sind sie trotzdem nicht.</p>
+
+    <div class="sens-pair" style="margin-top: 30px;">
+      <div class="sens-block">
+        <div class="h">M2_P1_broad &middot; Ziel: <span class="tgt-name">T_glob</span> &middot; Ridge-Koeffizient</div>
+        <div class="target-tabs" aria-label="Target wählen"></div>
+        <div class="rich-prose">
+        <div class="t expert-only"><em class="ember">B_damping</em> dominiert um Größenordnungen.</div>
+        <div class="t simple-only">Die Wärmeabstrahlung dominiert mit Abstand.</div>
+        <div class="desc expert-only">Die Klima-Rückkopplung B steuert die Streuung von T_glob fast vollständig (Koeffizient −6.41). A_ref kühlt schwach, S₀ wärmt schwach. <b>CO₂_s ist degeneriert</b> — sein Koeffizient (−0.006) ist reines Null-Rauschen, weil CO₂ = CO₂_ref. Balken auf den dominanten Hebel normiert.</div>
+        <div class="desc simple-only">Die Klima-Gegenregelung bestimmt die Streuung fast allein. Rückstrahlung und Sonneneinstrahlung wirken nur schwach. Die CO₂-Stellschraube ist hier wirkungslos — am Referenzpunkt reines Rauschen.</div>
+        </div>
+        <div class="generic-caption" hidden></div>
+        <div class="rank" id="rank-p1broad"></div>
+      </div>
+      <div class="sens-block">
+        <div class="h">M2_P2_co2_response &middot; Ziel: <span class="tgt-name">T_glob</span> &middot; Ridge-Koeffizient</div>
+        <div class="target-tabs" aria-label="Target wählen"></div>
+        <div class="rich-prose">
+        <div class="t expert-only">Erst <em class="cyan">CO₂ ≠ CO₂_ref</em> macht das Forcing wirksam.</div>
+        <div class="t simple-only">Erst wenn CO₂ sich vom Referenzwert entfernt, wird es zum Hebel.</div>
+        <div class="desc expert-only">Sobald CO₂ über fünf Stufen variiert, wird CO₂_p2 zum wirksamen Hebel (+0.0059 / ppm). CO₂_s_p2 erscheint klein-positiv, ist aber <b>nur in Interaktion</b> mit CO₂ interpretierbar (CO₂_s · ln(CO₂/CO₂_ref)) — ein lineares Ridge-Modell bildet das Wechselspiel nicht ab.</div>
+        <div class="desc simple-only">Sobald CO₂ über mehrere Stufen variiert, wird es zum wirksamen Hebel. Die zweite CO₂-Größe wirkt nur im Zusammenspiel mit der CO₂-Menge — ein einfaches gerades Ersatzmodell kann dieses Wechselspiel nicht abbilden.</div>
+        </div>
+        <div class="generic-caption" hidden></div>
+        <div class="rank" id="rank-co2"></div>
+      </div>
+    </div>
+
+    <div class="validation-panel" style="margin-top: 30px;">
+      <div class="h">M2_P1_broad &middot; Out-of-Sample-Validierung &middot; LHS-100</div>
+      <p class="body expert-only" style="margin-top:8px;">Die oben gezeigten Ridge-Koeffizienten stammen aus dem breiten 1000-Sample-MC-Fit. Unabhängig davon wurde dasselbe Surrogat auf einem <b>eigenen LHS-100-Design</b> out-of-sample geprüft. Die Tabelle zeigt je Target die echten Kennzahlen dieses Validierungslaufs: das Trainings-r², das Holdout-<b>r²_test</b> (20 % zurückgehaltene, ungesehene Läufe) und das Mittel der <b>5-fach-Kreuzvalidierung</b>. Trainings- und Test-Güte liegen praktisch gleichauf — das Surrogat generalisiert nachweislich und überfittet nicht.</p>
+      <p class="body simple-only" style="margin-top:8px;">Das Ersatzmodell von oben wurde an Daten getestet, die es beim Lernen nie gesehen hat. Die Tabelle zeigt für jede Zielgröße, wie gut es die gelernten und — entscheidend — die neuen, ungesehenen Daten trifft. Beide Werte liegen fast gleichauf: man kann dem Ersatzmodell also trauen. Eine Vorhersage der echten Zukunft ist es trotzdem nicht.</p>
+      <div id="validation-p1broad" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="take">
+      <div class="icon">◇</div>
+      <p class="t expert-only"><b>Die zweite Dimension ist keine Verfeinerung — sie ist eine neue Frage-Achse.</b><small>M2 misst nicht „dasselbe wie M1, nur genauer". Es bringt die <em>räumliche Varianz</em> als eigene Diagnostik, kehrt das Vorzeichen der Polar-Amplifikation um und macht die Geographie sichtbar. Zugleich zeigt es ehrlich seine Grenzen: ein degeneriertes P1, eine im Export noch nicht divergierende ice_ebm-Struktur, und eine Polar-Amplifikation, die als Verhältnis fragil bleibt. Modell-Diversität heißt auch, diese Eigenheiten offen zu benennen.</small></p>
+      <p class="t simple-only"><b>Die zweite Dimension ist keine Verfeinerung — sie ist eine neue Frage.</b><small>M2 misst nicht „dasselbe wie M1, nur genauer". Es bringt die räumliche Vielfalt als eigene Größe, dreht das Vorzeichen der Pol-Verstärkung um und macht die Geographie sichtbar. Und es zeigt ehrlich seine Grenzen: ein wirkungsloses P1, eine Struktur-Variante die (noch) nicht abweicht, und eine Pol-Verstärkung, die als Verhältnis heikel bleibt. Modell-Vielfalt heißt auch, solche Eigenheiten offen zu benennen.</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="close-block">
+  <div class="wrap narrow">
+    <div class="sig">M2 · vollständige Manifest-Auswertung</div>
+    <h2>Ein 2D-Modell ist ein Modell mit <em>Geographie</em> — und Geographie bringt eine Diagnostik, die keine Linie kennt.</h2>
+    <p>Sieben Manifeste, vier räumliche Diagnostiken, ein echter CO₂-Sweep. Was M1 als Linie auflöste, wird in M2 zur Fläche: die räumliche Varianz σ² misst, wie ungleich das Klima verteilt ist, die Polar-Amplifikation dreht ins Positive, und die Land-See-Maske bringt Längen-Struktur. M2 ist damit der nächste Schritt der Modell-Hierarchie — und der Vorbote des 3D-Schritts (ISCA). Keine dieser Zahlen ist eine Klimaprognose.</p>
+  </div>
+</section>
+
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>775 / 775 Pflichttests</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-m2.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — Quellen</title>
+  <meta name="description" content="Literatur und Datenquellen hinter den Klimamodellen des Klimalabors." />
+  <meta property="og:title" content="Klimalabor — Quellen" />
+  <meta property="og:description" content="Literatur und Datenquellen hinter den Klimamodellen des Klimalabors." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/quellen.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+</head>
+<body data-page="quellen">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+        <a href="/quellen.html">Quellen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+      <style>
+        html { scroll-behavior: smooth; }
+        .sub-nav {
+          position: sticky;
+          top: var(--nav-height, 65px);
+          z-index: 30;
+          background: oklch(0.16 0.035 250 / 0.80);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          border-bottom: 1px solid var(--rule);
+          padding: 10px 0;
+          margin: 0 0 30px;
+        }
+        .sub-nav .wrap {
+          display: flex;
+          gap: 24px;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .sub-nav a {
+          font-family: 'IBM Plex Sans', sans-serif;
+          font-size: 12.5px;
+          color: var(--mute);
+          text-decoration: none;
+          padding: 4px 10px;
+          border-radius: 4px;
+          transition: color 0.2s, background 0.2s;
+          white-space: nowrap;
+        }
+        .sub-nav a.active,
+        .sub-nav a:hover {
+          color: var(--paper);
+          background: oklch(0.26 0.045 250 / 0.6);
+        }
+      </style>
+
+      <!-- Hero -->
+      <section class="hero" id="hero">
+        <div class="wrap">
+          <span class="stamp"><span class="pulse"></span>Literatur</span>
+          <h1>Quellen</h1>
+          <p class="lead">Die Klima‑Pipeline nutzt eine Reihe von wissenschaftlichen Arbeiten. Diese Seite stellt die verwendete Literatur in Gruppen dar, mit einer kurzen Relevanzbeschreibung und dem Bezug zu den Manifesten der Pipeline.</p>
+        </div>
+      </section>
+
+      <nav class="sub-nav" id="toc">
+        <div class="wrap">
+          <a href="#modellphysik">Modellphysik</a>
+          <a href="#strahlungsantrieb">Strahlungsantrieb &amp; Sensitivität</a>
+          <a href="#parameter">Parameter &amp; Unsicherheit</a>
+          <a href="#methodik">Methodik</a>
+        </div>
+      </nav>
+
+      <section class="block" id="modellphysik" data-section="modellphysik">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 01</span> Modellphysik <span class="ln"></span></div>
+          <h2 class="head">Wichtige Arbeiten zu Energiebilanzmodellen, Diffusion und TransEBM</h2>
+          <div id="bib-modellphysik"></div>
+        </div>
+      </section>
+      <section class="block" id="strahlungsantrieb" data-section="strahlungsantrieb">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 02</span> Strahlungsantrieb &amp; Sensitivität <span class="ln"></span></div>
+          <h2 class="head">CO₂-Forcing, Gleichgewichtsklimasensitivität (ECS) und verwandte Arbeiten</h2>
+          <div id="bib-strahlungsantrieb"></div>
+        </div>
+      </section>
+      <section class="block" id="parameter" data-section="parameter">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 03</span> Parameter &amp; Unsicherheit <span class="ln"></span></div>
+          <h2 class="head">Arbeiten zu Parameterbereichen, Verteilungen und Sampling-Methoden</h2>
+          <div id="bib-parameter"></div>
+        </div>
+      </section>
+      <section class="block" id="methodik" data-section="methodik">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 04</span> Methodik <span class="ln"></span></div>
+          <h2 class="head">Surrogatmodellierung, Ridge‑Regression und Sensitivitätsanalysen</h2>
+          <div id="bib-methodik"></div>
+        </div>
+      </section>
+
+      <!-- Closing note -->
+      <section class="block" id="schluss" data-section="schluss">
+        <div class="wrap">
+          <div class="warn-strip">
+            <div class="icon">⚠</div>
+            <p class="t"><b>Keine Klimaprognose.</b><small>Sämtliche mit P2 markierten Ergebnisse sind Stresstests der Modellphysik und werden niemals als Vorhersage verwendet. Die Quellenangaben dienen der Nachvollziehbarkeit, nicht als Beleg für zukünftige Klimaentwicklungen.</small></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D‑Feedback‑EBM</p>
+        <p><b>M1</b> · 1D‑latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>v 0.4 · 15. Mai 2026</p>
+        <p>775 / 775 Pflichttests</p>
+        <p style="color: var(--ember);">◇ keine Klimaprognose</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-quellen.js"></script>
+</body>
+</html>
