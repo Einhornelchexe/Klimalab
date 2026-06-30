@@ -176,6 +176,53 @@ const BIB = {
       relevance: 'Grenzen konventioneller EBMs durch Pattern‑Effekte; methodische Warnung vor räumlich gemittelten Feedbacks.',
       manifests: 'alle Modelle (Caveat)'
     },
+  ],
+  m3quellen: [
+    {
+      authors: 'Paradise, A.; Macdonald, E.; Menou, K.; Lee, C.; Fan, B. L.',
+      year: 2022,
+      title: 'ExoPlaSim: Extending the Planet Simulator for exoplanets',
+      journal: 'Mon. Not. R. Astron. Soc. 511(3), 3272–3303',
+      doi: '10.1093/mnras/stac172',
+      relevance: 'Primärpublikation des in M3 genutzten 3D‑Klimamodells mittlerer Komplexität (ExoPlaSim, T21, 10 vertikale Schichten); löst eine echte Atmosphärendynamik über Höhe, Breite und Länge.',
+      manifests: 'M3 (alle Läufe)'
+    },
+    {
+      authors: 'Fraedrich, K.; Jansen, H.; Kirk, E.; Luksch, U.; Lunkeit, F.',
+      year: 2005,
+      title: 'The Planet Simulator: Towards a user friendly model',
+      journal: 'Meteorol. Z. 14(3), 299–304',
+      doi: '10.1127/0941-2948/2005/0043',
+      relevance: 'Planet Simulator (PlaSim): das spektrale GCM mittlerer Komplexität, auf dem ExoPlaSim aufbaut. Definiert die Modellphysik hinter M3.',
+      manifests: 'M3 (Modellbasis)'
+    },
+    {
+      authors: 'Crutzen, P. J.',
+      year: 2006,
+      title: 'Albedo Enhancement by Stratospheric Sulfur Injections: A Contribution to Resolve a Policy Dilemma?',
+      journal: 'Climatic Change 77, 211–220',
+      doi: '10.1007/s10584-006-9101-y',
+      relevance: 'Grundlegende SRM‑Idee (stratosphärische Schwefel‑Injektion nach Vulkan‑Vorbild). Ordnet die idealisierte Solar‑Reduktion in M3 als Geoengineering‑Proxy ein.',
+      manifests: 'M3 §08 (Klima‑Engineering)'
+    },
+    {
+      authors: 'National Academies of Sciences, Engineering, and Medicine',
+      year: 2021,
+      title: 'Reflecting Sunlight: Recommendations for Solar Geoengineering Research and Research Governance',
+      journal: 'National Academies Press',
+      doi: '10.17226/25762',
+      relevance: 'Forschungs‑ und Governance‑Rahmen für solares Geoengineering. Beleg für die M3‑Kernaussage: SRM kann die Temperatur regeln, nicht aber alle Klimagrößen gleichzeitig zurückbringen.',
+      manifests: 'M3 §08 (Klima‑Engineering)'
+    },
+    {
+      authors: 'Parker, A.; Irvine, P. J.',
+      year: 2018,
+      title: 'The Risk of Termination Shock From Solar Geoengineering',
+      journal: 'Earth\'s Future 6, 456–467',
+      doi: '10.1002/2017EF000735',
+      relevance: 'Termination‑Shock‑Risiko bei abruptem Ende eines kompensierenden Strahlungsantriebs. Fachliche Grundlage des idealisierten M3‑Termination‑Toy‑Szenarios.',
+      manifests: 'M3 §09 (Termination‑Shock)'
+    },
   ]
 };
 

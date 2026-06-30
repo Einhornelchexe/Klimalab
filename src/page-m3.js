@@ -411,6 +411,67 @@ function drawTermination(svg, term) {
   txt(svg, mL + 114, mT + 17, 'TOA', { size: 10.5, fill: C.paper2 });
 }
 
+// =====================================================================
+// FIG M3/03b — rotating orthographic globe of the real P0 control field
+// =====================================================================
+function shadeHex(hex, f) {
+  const [r, g, b] = hex2rgb(hex);
+  return rgb2hex([r * f, g * f, b * f]);
+}
+let globeRAF = null;
+function startGlobe(canvas, fd) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const R = Math.min(W, H) * 0.43;
+  const cx = W / 2, cy = H / 2;
+  const nlat = fd.lat.length, nlon = fd.lon.length;
+  const tilt = 18 * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const dLat = Math.PI / nlat, dLon = 2 * Math.PI / nlon, D2R = Math.PI / 180;
+  function proj(la, lo) {
+    const cla = Math.cos(la), x = cla * Math.sin(lo), y = Math.sin(la), z = cla * Math.cos(lo);
+    const y2 = y * ct - z * st, z2 = y * st + z * ct;
+    return { z2, sx: cx + R * x, sy: cy - R * y2 };
+  }
+  function frame(rotRad) {
+    ctx.clearRect(0, 0, W, H);
+    // soft halo + base sphere
+    const g = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.2, cx, cy, R * 1.3);
+    g.addColorStop(0, 'rgba(94,198,232,0.10)'); g.addColorStop(1, 'rgba(19,28,43,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.3, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R + 1, 0, 6.2832); ctx.fillStyle = '#0a0f17'; ctx.fill();
+    for (let r = 0; r < nlat; r++) {
+      const la0 = fd.lat[r] * D2R;
+      for (let c = 0; c < nlon; c++) {
+        const lo0 = fd.lon[c] * D2R + rotRad;
+        const pc = proj(la0, lo0);
+        if (pc.z2 <= 0.02) continue;
+        const c0 = proj(la0 - dLat / 2, lo0 - dLon / 2);
+        const c1 = proj(la0 - dLat / 2, lo0 + dLon / 2);
+        const c2 = proj(la0 + dLat / 2, lo0 + dLon / 2);
+        const c3 = proj(la0 + dLat / 2, lo0 - dLon / 2);
+        if (c0.z2 <= 0 || c1.z2 <= 0 || c2.z2 <= 0 || c3.z2 <= 0) continue;
+        ctx.fillStyle = shadeHex(seqColor(fd.T[r][c], fd.tmin, fd.tmax), 0.5 + 0.5 * pc.z2);
+        ctx.beginPath();
+        ctx.moveTo(c0.sx, c0.sy); ctx.lineTo(c1.sx, c1.sy);
+        ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832);
+    ctx.strokeStyle = 'rgba(243,236,224,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  let rot = 0.6, last = null;
+  function loop(ts) {
+    if (last === null) last = ts;
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    rot += dt * 0.16; // ~9°/s, slow drift
+    frame(rot);
+    globeRAF = requestAnimationFrame(loop);
+  }
+  if (globeRAF) cancelAnimationFrame(globeRAF);
+  globeRAF = requestAnimationFrame(loop);
+}
+
 // ---- boot ----
 function safe(label, fn) { try { fn(); } catch (e) { console.error('[m3] ' + label, e); } }
 
@@ -431,6 +492,13 @@ async function init() {
   const term = document.getElementById('m3-termination');
   if (term) safe('termination', () => drawTermination(term, data.termination));
   await setupFieldViewer();
+  const globe = document.getElementById('m3-globe');
+  if (globe) {
+    try {
+      const fdGlobe = await fetch('/fields/M3_P0_T.json').then(r => r.json());
+      safe('globe', () => startGlobe(globe, fdGlobe));
+    } catch (e) { console.error('[m3] globe field load failed', e); }
+  }
   safe('glossary', () => linkGlossaryTerms(document.getElementById('app') || document.body));
   safe('tooltips', () => initTooltips(document));
 }

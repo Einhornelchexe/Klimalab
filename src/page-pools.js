@@ -190,6 +190,35 @@ M2: [
   {id:'ice_ebm_p2',l:'ICE_EBM (interakt. Eis)',u:'–',d:'Seeeis-Komponente',s:'intern',k:'switch',p2:{k:'ice_ebm_p2',p2m:'structural_switch'}},
   {id:'orig_parameterization_p2',l:'ORIG Param.',u:'–',d:'Vorgängerparametrisierung',s:'intern',k:'switch',p2:{k:'orig_parameterization_p2',p2m:'structural_switch'}},
 ],
+M3: [
+  // Screening-Achsen (kein P1 — deterministisches Screening mit Szenario-/P2-Charakter)
+  {id:'co2_multiplier',l:'CO₂-Faktor',u:'×',d:'Vielfaches des Kontroll-CO₂ (Screening-Achse)',s:'M3.12 Screening-DOE',
+   p0_v:1,p0_k:'co2_multiplier',
+   p1:null,
+   p2:{k:'co2_multiplier_screening',t:'discrete',v:[0.5,1,2,4],p2m:'screening_grid'},k:'primitive'},
+  {id:'solar_scale',l:'Solar-Skalierung',u:'–',d:'Faktor auf die Solarkonstante (Screening-Achse)',s:'M3.12 Screening-DOE',
+   p0_v:1.0,p0_k:'solar_scale',
+   p1:null,
+   p2:{k:'solar_scale_screening',t:'discrete',v:[0.97,0.98,0.99,1.0,1.01],p2m:'screening_grid'},k:'primitive'},
+  // Feste Standardkonfiguration (P0)
+  {id:'CO2_control_m3',l:'CO₂ (Kontrolle)',u:'ppmv',d:'Kontroll-CO₂ über radmod-Namelist (×2 = 600)',s:'ExoPlaSim radmod-Default',
+   p0_v:300,p0_k:'CO2_control_m3',k:'primitive'},
+  {id:'S0_m3',l:'S₀ (Solarkonstante)',u:'W/m²',d:'Earthlike-Solarkonstante bei solar_scale = 1',s:'ExoPlaSim Earthlike',
+   p0_v:1367,p0_k:'S0_m3',k:'primitive'},
+  {id:'resolution_m3',l:'Auflösung',u:'–',d:'Spektral T21, 32×64 Gauß-Gitter',s:'Paradise et al. (2022)',
+   p0_v:'T21_32x64',p0_k:'resolution_m3',k:'numerical'},
+  {id:'layers_m3',l:'Vertikalschichten',u:'–',d:'Atmosphärische Schichten (3D)',s:'ExoPlaSim Standard',
+   p0_v:10,p0_k:'layers_m3',k:'numerical'},
+  {id:'run_years_m3',l:'Laufzeit',u:'Jahre',d:'Modelljahre je Lauf (Gleichgewichtsstandard)',s:'M3.8 / M3.10',
+   p0_v:35,p0_k:'run_years_m3',k:'numerical'},
+  {id:'analysis_window_m3',l:'Analysefenster',u:'Jahre',d:'Mittelung über die letzten N Jahre (last10)',s:'M3-Standard (eingefroren)',
+   p0_v:10,p0_k:'analysis_window_m3',k:'numerical'},
+  {id:'ncpus_m3',l:'Rechenweise',u:'–',d:'Seriell (ncpus = 1; MPI nicht verfügbar)',s:'M3.11 Benchmark',
+   p0_v:1,p0_k:'ncpus_m3',k:'numerical'},
+  // Szenario-Schalter (P2)
+  {id:'termination_p2_m3',l:'Termination-Shock (P2)',u:'–',d:'Abruptes solar_scale → 1.0 nach Spinup',s:'M3.15 Toy',k:'switch',p2:{k:'termination_p2_m3',p2m:'scenario_set'}},
+  {id:'ensemble_seed_m3',l:'Ensemble-Seed (P2)',u:'–',d:'Distinkte SEED je Member (interne Variabilität)',s:'M3.13 Ensemble',k:'switch',p2:{k:'ensemble_seed_m3',p2m:'scenario_set'}},
+],
 };
 
 // ---------- Helper: format distribution ----------
@@ -203,31 +232,38 @@ function fmtDist(obj) {
 }
 
 // ---------- Generate section for a model ----------
-function buildSection(modelId, formulaHtml, poolData) {
+function buildSection(modelId, formulaHtml, poolData, noteHtml) {
   const section = document.createElement('section');
   section.className = 'block';
   section.id = modelId.toLowerCase();
   section.setAttribute('data-section', modelId.toLowerCase());
-  
+
   const wrap = document.createElement('div');
   wrap.className = 'wrap';
-  
+
   const eyebrow = document.createElement('div');
   eyebrow.className = 'eyebrow';
   eyebrow.innerHTML = `<span class="n">Modell ${modelId}</span> Parameter-Pool <span class="ln"></span>`;
   wrap.appendChild(eyebrow);
-  
+
   const head = document.createElement('h2');
   head.className = 'section-head';
   head.textContent = `Parameter-Pool: ${modelId}`;
   wrap.appendChild(head);
-  
+
   // Formula block
   const formulaDiv = document.createElement('div');
   formulaDiv.className = 'formula-block';
   formulaDiv.innerHTML = formulaHtml;
   wrap.appendChild(formulaDiv);
-  
+
+  // Optional context note (e.g. M3 sits outside the validated matrix)
+  if (noteHtml) {
+    const noteDiv = document.createElement('div');
+    noteDiv.innerHTML = noteHtml;
+    wrap.appendChild(noteDiv);
+  }
+
   // Pool table
   const tableWrapper = document.createElement('div');
   tableWrapper.className = 'pool-table-wrapper';
@@ -288,17 +324,23 @@ function buildPage() {
     <a href="#m0">M0</a>
     <a href="#m1">M1</a>
     <a href="#m2">M2</a>
+    <a href="#m3">M3</a>
   </div>`;
   app.appendChild(subNav);
-  
+
   const formulas = {
     M0: `<p><code>C · dΔT/dt = F(t) − λ·ΔT</code></p><p>Diagnostik: <code>ECS = ΔF₂ₓCO₂ / λ</code>, <code>τ = C / λ</code></p>`,
     M1: `<p><code>C(x) · ∂T/∂t = S(x)·(1 − α(x,T)) − (A + B·T) + ∂<sub>x</sub>(D · ∂<sub>x</sub>T)</code></p><p>mit <em>x = sin(Breite)</em></p>`,
     M2: `<p><code>C(φ,λ) · ∂T/∂t = S(φ,λ)·(1 − α) − (A + B·T) + ∇·(D ∇T)</code></p><p>TransEBM v1.0 (Ziegler &amp; Rehfeld 2021)</p>`,
+    M3: `<p>ExoPlaSim löst die <em>primitiven Gleichungen</em> der Atmosphäre auf einem 3D-Gitter (T21 · 10 Schichten) — <b>keine</b> geschlossene EBM-Formel.</p><p>Explorative Antwortfläche aus dem Screening (r² ≈ 0.999 — <b>kein</b> trainiertes Surrogat, <b>kein</b> P1):</p><p><code>ΔT<sub>glob</sub> ≈ 7.39 · ln(CO₂-Faktor) + 273.45 · (solar_scale − 1) + 0.14</code> &nbsp;[K]</p><div class="diag">≈ +5.1 K je CO₂-Verdopplung &nbsp;·&nbsp; ≈ −2.7 K je −1 % Solar &nbsp;·&nbsp; −2 % Solar ≈ eine CO₂-Verdopplung</div>`,
   };
-  
-  for (const mid of ['M0','M1','M2']) {
-    const section = buildSection(mid, formulas[mid], POOLS[mid]);
+
+  const notes = {
+    M3: `<p class="expert-only" style="font-size:13px;color:var(--mute);max-width:780px;margin:0 0 6px;">M3 steht <b>neben</b> der validierten M0/M1/M2-Matrix, nicht darin. Es hat bewusst <b>kein literaturgestütztes P1-Band</b> und wird nicht Monte-Carlo-gesampelt; die beiden Achsen CO₂-Faktor und Solar-Skalierung werden als deterministisches <b>Screening</b> (Szenario-/P2-Charakter) variiert. Die Spalte „Realisiert" bleibt darum leer. Alle Werte stammen aus den committeten M3-Ergebnis-JSONs.</p><p class="simple-only" style="font-size:13px;color:var(--mute);max-width:780px;margin:0 0 6px;">M3 läuft <b>neben</b> den geprüften Modellen M0–M2, nicht über ihnen. Es hat keine abgesicherte Unsicherheits-Spanne und wird nicht zufällig durchgewürfelt — stattdessen werden CO₂ und Sonne auf einem festen Raster durchgespielt. Darum bleibt die Spalte „Realisiert" leer.</p>`,
+  };
+
+  for (const mid of ['M0','M1','M2','M3']) {
+    const section = buildSection(mid, formulas[mid], POOLS[mid], notes[mid]);
     app.appendChild(section);
   }
 }

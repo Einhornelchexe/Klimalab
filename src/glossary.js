@@ -254,6 +254,83 @@ export const GLOSSARY = [
     langSimple: "Ein Scatter-Plot zeigt, wie sich das Ergebnis ändert, wenn eine einzelne Stellschraube variiert wird; jeder Punkt ist ein kompletter Lauf. Eine klar ansteigende oder fallende Wolke deutet auf starken Einfluss hin, eine diffuse Wolke auf wenig Einfluss. Achtung: Ein Zusammenhang ist nicht automatisch die Ursache.",
     formel: null,
     siehe_auch: ["forest-plot", "tornado-plot", "sampling"]
+  },
+  {
+    id: "gcm",
+    term: "GCM / ExoPlaSim (3D-Klimamodell)",
+    aliases: ["GCM", "ExoPlaSim", "Zirkulationsmodell", "General Circulation Model", "Allgemeines Zirkulationsmodell"],
+    kurz: "Ein dreidimensionales Klimamodell, das eine echte Atmosphärendynamik über Höhe, Breite und Länge löst; in der Pipeline das optionale Kontrastmodul M3 (ExoPlaSim, T21, 10 Schichten).",
+    lang: "Ein General Circulation Model (GCM) berechnet Strömungen, Temperatur, Feuchte und Strahlung auf einem dreidimensionalen Gitter und ist damit deutlich aufwändiger als ein Energiebilanzmodell. M3 nutzt ExoPlaSim, ein GCM mittlerer Komplexität (Paradise et al. 2022) auf Basis des Planet Simulators (Fraedrich et al. 2005), in grober Auflösung (T21 ≈ 32×64 Gitterpunkte, 10 vertikale Schichten). Anders als die EBMs M0–M2 liefert es Felder wie Niederschlag und Meereis — der Preis ist Rechenzeit (ein 35-Jahre-Lauf braucht seriell knapp zwei Stunden).",
+    kurzSimple: "Ein 3D-Klimamodell, das Wetter und Klima über die ganze Erde und in der Höhe berechnet. In dieser Pipeline ist es das Zusatzmodul M3.",
+    langSimple: "Ein 3D-Klimamodell rechnet Strömungen, Temperatur und Feuchte überall auf der Erde und in mehreren Höhenschichten aus — viel aufwändiger als die einfachen Energiebilanzmodelle. M3 verwendet so ein Modell (ExoPlaSim) in grober Auflösung. Dafür zeigt es Dinge, die die einfachen Modelle nicht können — etwa Niederschlag und Meereis. Das kostet aber Rechenzeit.",
+    formel: null,
+    siehe_auch: ["ebm", "polar-amplifikation", "toa"]
+  },
+  {
+    id: "toa",
+    term: "TOA-Strahlungsbilanz",
+    aliases: ["TOA", "Strahlungsbilanz", "Strahlungsbilanz am Oberrand", "net top radiation"],
+    kurz: "Netto-Strahlungsfluss am Oberrand der Atmosphäre (Top of Atmosphere): aufgenommene Sonnen- minus abgegebener Wärmestrahlung. Nahe null bedeutet Gleichgewicht.",
+    lang: "Die TOA-Strahlungsbilanz (Top of Atmosphere) ist die Energiebilanz der gesamten Erde: einfallende kurzwellige Sonnenstrahlung minus reflektierter und langwellig abgestrahlter Energie. Ist sie positiv, nimmt das System Energie auf und erwärmt sich; nahe null herrscht Gleichgewicht. In M3 wird sie aus der Modellgröße net_top_radiation berechnet (Vorzeichen verifiziert: positiv = Energiegewinn). Im kompensierten Gleichgewicht liegt sie nahe null; am Termination-Shock springt sie kurzzeitig auf mehrere W m⁻².",
+    kurzSimple: "Ob die Erde insgesamt Energie aufnimmt oder abgibt — gemessen ganz oben in der Atmosphäre. Nahe null heißt Gleichgewicht.",
+    langSimple: "Die TOA-Strahlungsbilanz ist die Energie-Gesamtrechnung der Erde: Wie viel Sonnenlicht kommt an, wie viel Wärme geht wieder weg? Ist mehr drin als raus, erwärmt sich die Erde; ist es ausgeglichen, ist sie im Gleichgewicht. In M3 ist dieser Wert im ausgeglichenen Zustand fast null und springt im Moment des „Sonnen-Abschaltens“ kurz nach oben.",
+    formel: null,
+    siehe_auch: ["forcing", "gcm", "termination-shock"]
+  },
+  {
+    id: "srm",
+    term: "SRM (Solar Radiation Management)",
+    aliases: ["SRM", "Solar Radiation Management", "Solar-Geoengineering", "Solares Geoengineering", "Klima-Engineering"],
+    kurz: "Solares Geoengineering: gezieltes Abschwächen der einfallenden Sonnenstrahlung, um eine Treibhaus-Erwärmung zu überdecken. In M3 idealisiert als Solar-Reduktion modelliert.",
+    lang: "Solar Radiation Management (SRM) bezeichnet Vorschläge, die einfallende Sonnenstrahlung leicht zu verringern, um die CO₂-Erwärmung zu maskieren. Der bekannteste ist die stratosphärische Aerosol-Injektion — reflektierende Schwefelpartikel nach Vulkan-Vorbild (Crutzen 2006). M3 bildet SRM nur als idealisierten, global-uniformen Solar-Reduktions-Proxy ab (solar_scale), ausdrücklich kein realistisches Aerosol-Modell. Die Fachliteratur betont: SRM kann die Temperatur regeln, aber nicht alle Klimagrößen gleichzeitig zurückbringen (National Academies 2021).",
+    kurzSimple: "Die Idee, die Sonne ein wenig zu „dimmen“, um die Erwärmung durch CO₂ zu überdecken. In M3 stark vereinfacht dargestellt.",
+    langSimple: "Solar Radiation Management ist die Idee, etwas Sonnenlicht abzuhalten, um die Erwärmung durch Treibhausgase zu überdecken — etwa mit reflektierenden Partikeln in der hohen Atmosphäre, wie sie ein Vulkanausbruch erzeugt. M3 zeigt diese Idee nur stark vereinfacht. Wichtig: Damit lässt sich vielleicht die Temperatur regeln, aber nicht das ganze Klima auf den alten Stand bringen.",
+    formel: null,
+    siehe_auch: ["kompensation", "termination-shock", "forcing"]
+  },
+  {
+    id: "termination-shock",
+    term: "Termination-Shock",
+    aliases: ["Termination-Shock", "Termination-Schock", "Abbruch-Schock"],
+    kurz: "Rasche Erwärmung, die droht, wenn ein kompensierender Solar-Eingriff abrupt endet, während das CO₂ hoch bleibt. In M3 als idealisiertes Toy-Szenario gezeigt.",
+    lang: "Der Termination-Shock ist ein bekanntes Risiko des solaren Geoengineerings (Parker & Irvine 2018): Wird ein kühlender Strahlungsantrieb plötzlich beendet, während die Treibhausgase weiter erhöht sind, schnappt die zuvor maskierte Erwärmung schnell nach oben. Im idealisierten M3-Toy springt die Temperatur nach dem abrupten Ende der Solar-Reduktion sofort um etwa +0.7 K, erwärmt sich mit rund +0.58 K pro Jahr und erreicht nach 20 Jahren ~98 % der vollen CO₂-Antwort. Eine „kompensierte“ Temperatur ist also kein stabiler Ersatz für niedriges CO₂ — sie hängt an der Fortdauer des Eingriffs.",
+    kurzSimple: "Was passiert, wenn man eine künstlich gedimmte Sonne plötzlich abschaltet, während das CO₂ hoch bleibt: Die Temperatur springt rasch nach oben.",
+    langSimple: "Termination-Shock heißt: Hält man die Erwärmung nur durch eine künstlich gedimmte Sonne in Schach und schaltet diese plötzlich ab, während viel CO₂ in der Luft bleibt, springt die Temperatur schnell nach oben. In M3 ist nach dem Abschalten innerhalb von 20 Jahren fast die volle CO₂-Erwärmung wieder da. Die Kompensation war also nur geliehen.",
+    formel: null,
+    siehe_auch: ["srm", "kompensation", "toa"]
+  },
+  {
+    id: "ensemble",
+    term: "Ensemble",
+    aliases: ["Ensemble", "Ensemble-Lauf", "Modell-Ensemble"],
+    kurz: "Mehrere Modellläufe desselben Szenarios mit leicht verändertem Start, um echtes Signal von zufälliger interner Schwankung zu trennen.",
+    lang: "Ein Ensemble besteht aus mehreren Läufen desselben Szenarios, die sich nur in einer kleinen Anfangsstörung unterscheiden (in M3 über eine distinkte Zufallssaat je Mitglied). Wichtig: bloße Wiederholungsläufe ohne geänderte Saat sind in ExoPlaSim bit-identisch und bilden kein Ensemble. Aus der Streuung der Mitglieder lässt sich die interne Variabilität abschätzen — und damit, ob ein Unterschied zwischen Szenarien ein echtes Signal oder nur Rauschen ist (siehe Signal-Rausch-Verhältnis).",
+    kurzSimple: "Mehrere Läufe desselben Szenarios mit minimal anderem Start — so erkennt man, was echt ist und was nur Zufall.",
+    langSimple: "Ein Ensemble sind mehrere Durchläufe desselben Szenarios, die mit einem winzig anderen Start beginnen. Effekte, die in jedem Lauf auftauchen, sind verlässlich; solche, die wackeln, sind Zufall. So lässt sich prüfen, ob ein gemessener Unterschied echt ist. (Einfach denselben Lauf zu wiederholen, reicht nicht — das ergäbe exakt dasselbe Ergebnis.)",
+    formel: null,
+    siehe_auch: ["signal-rausch", "monte-carlo", "gcm"]
+  },
+  {
+    id: "signal-rausch",
+    term: "Signal-Rausch-Verhältnis (S/N)",
+    aliases: ["Signal-Rausch-Verhältnis", "Signal-Rausch", "S/N", "Signal-to-Noise"],
+    kurz: "Verhältnis aus der Größe eines Effekts und der zufälligen Streuung; Werte über etwa 2 gelten als belastbar, Werte um 1 als rauschdominiert.",
+    lang: "Das Signal-Rausch-Verhältnis (S/N) setzt die Stärke eines Effekts (das Signal, z. B. eine Niederschlagsänderung) ins Verhältnis zur internen Schwankung des Modells (das Rauschen, aus der Ensemble-Streuung). Ein S/N deutlich über 1–2 bedeutet, dass der Effekt zuverlässig vom Zufall zu trennen ist; ein S/N um 1, dass er nicht interpretiert werden darf. In M3 ist im Kompensationsfall der Niederschlag mit S/N ≈ 14 robust, während Äquator-Pol-Gradient, räumliche Varianz und Strahlungsbilanz mit S/N um 1 rauschdominiert sind.",
+    kurzSimple: "Wie groß ein Effekt im Vergleich zur zufälligen Schwankung ist. Deutlich größer = verlässlich; etwa gleich groß = nicht vom Zufall zu unterscheiden.",
+    langSimple: "Das Signal-Rausch-Verhältnis vergleicht, wie stark ein Effekt ist, mit dem, wie sehr die Ergebnisse ohnehin schwanken. Ist das Signal viel größer als die Schwankung, ist der Effekt verlässlich. Ist es etwa gleich groß, kann man ihn nicht vom Zufall unterscheiden. In M3 ist so die Niederschlags-Verschiebung klar belastbar, einige andere Größen dagegen nicht.",
+    formel: null,
+    siehe_auch: ["ensemble", "kompensation", "sigma2"]
+  },
+  {
+    id: "kompensation",
+    term: "Kompensation (gleiche Temperatur ≠ gleicher Zustand)",
+    aliases: ["Kompensation", "Kompensationslinie", "Kompensationsknoten"],
+    kurz: "Wenn sich CO₂-Erwärmung und Solar-Reduktion in der globalen Mitteltemperatur fast aufheben — der Klimazustand darunter (Niederschlag, Meereis) aber verschoben bleibt. Die didaktische Kernaussage von M3.",
+    lang: "Kompensation beschreibt den Fall, dass zwei gegenläufige Antriebe — eine CO₂-Verdopplung und eine 2-%-Solar-Reduktion — die globale Mitteltemperatur fast vollständig ausgleichen (Rest ΔT ≈ −0.22 K). Die zentrale Beobachtung von M3 ist, dass damit nicht derselbe Klimazustand wiederhergestellt ist: Niederschlag und Meereis bleiben messbar verschoben (robust im Ensemble, hohes S/N), während die räumlichen Temperaturmuster zu klein sind, um sie vom Rauschen zu trennen. Gleiche globale Mitteltemperatur ist also nicht gleicher Klimazustand.",
+    kurzSimple: "Wenn mehr CO₂ und eine schwächere Sonne sich in der Durchschnittstemperatur fast ausgleichen — das Klima darunter (vor allem Niederschlag) aber trotzdem anders ist.",
+    langSimple: "Kompensation heißt: Mehr CO₂ (wärmer) und eine schwächere Sonne (kälter) heben sich in der Durchschnittstemperatur fast genau auf. Die Kernaussage von M3 ist aber: Das Klima ist trotzdem nicht dasselbe. Vor allem der Niederschlag und das Meereis bleiben verschoben. Gleiche Durchschnittstemperatur bedeutet also nicht gleicher Klimazustand.",
+    formel: null,
+    siehe_auch: ["srm", "signal-rausch", "polar-amplifikation"]
   }
 ];
 
@@ -282,7 +359,14 @@ export const LINKABLE = [
   { surface: "Strahlungsantrieb", id: "forcing" },
   { surface: "Parameterräume", id: "parameterraeume" },
   { surface: "Latin-Hypercube-Sampling", id: "sampling" },
-  { surface: "Rückkopplungsstärke", id: "lambda" }
+  { surface: "Rückkopplungsstärke", id: "lambda" },
+  { surface: "ExoPlaSim", id: "gcm" },
+  { surface: "Zirkulationsmodell", id: "gcm" },
+  { surface: "Solar Radiation Management", id: "srm" },
+  { surface: "Termination-Shock", id: "termination-shock" },
+  { surface: "Signal-Rausch-Verhältnis", id: "signal-rausch" },
+  { surface: "Kompensationslinie", id: "kompensation" },
+  { surface: "TOA-Strahlungsbilanz", id: "toa" }
 ];
 
 export function getEntry(id) {
