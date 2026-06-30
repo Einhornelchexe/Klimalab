@@ -223,6 +223,51 @@ const BIB = {
       relevance: 'Termination‑Shock‑Risiko bei abruptem Ende eines kompensierenden Strahlungsantriebs. Fachliche Grundlage des idealisierten M3‑Termination‑Toy‑Szenarios.',
       manifests: 'M3 §09 (Termination‑Shock)'
     },
+    {
+      authors: 'Smith, W.; Wagner, G.',
+      year: 2018,
+      title: 'Stratospheric aerosol injection tactics and costs in the first 15 years of deployment',
+      journal: 'Environ. Res. Lett. 13, 124001',
+      doi: '10.1088/1748-9326/aae98d',
+      relevance: 'Die Umsetzungsfrage zur Solar-Reduktion: konkrete Liefertaktik (eigens zu entwickelnde Hochflieger) und Kostenrahmen einer stratosphärischen Aerosol-Injektion. Brücke von der idealisierten M3-Solar-Achse zur realen Machbarkeit.',
+      manifests: 'M3 §08 (Klima-Engineering)'
+    },
+    {
+      authors: 'Latham, J.; Rasch, P.; Chen, C.-C.; Kettles, L.; Gadian, A.; Gettelman, A.; Morrison, H.; Bower, K.; Choularton, T.',
+      year: 2008,
+      title: 'Global temperature stabilization via controlled albedo enhancement of low-level maritime clouds',
+      journal: 'Phil. Trans. R. Soc. A 366, 3969-3987',
+      doi: '10.1098/rsta.2008.0137',
+      relevance: 'Alternative SRM-Methode (Marine Cloud Brightening): Aufhellung niedriger Meereswolken per Meerwasser-Sprühnebel statt stratosphärischem Aerosol. Zeigt, dass die Solar-Reduktion mehrere mögliche Umsetzungen hat.',
+      manifests: 'M3 §08 (Klima-Engineering)'
+    },
+    {
+      authors: 'Keith, D. W.',
+      year: 2000,
+      title: 'Geoengineering the climate: History and prospect',
+      journal: 'Annu. Rev. Energy Environ. 25, 245-284',
+      doi: '10.1146/annurev.energy.25.1.245',
+      relevance: 'Methodenüberblick und Begriffsgeschichte des Geoengineerings (inkl. Weltraum- und Albedo-Konzepte). Ordnet die einzelnen SRM-Vorschläge ein.',
+      manifests: 'M3 §08 (Klima-Engineering)'
+    },
+    {
+      authors: 'Kravitz, B.; Robock, A.; Boucher, O.; Schmidt, H.; Taylor, K. E.; Stenchikov, G.; Schulz, M.',
+      year: 2011,
+      title: 'The Geoengineering Model Intercomparison Project (GeoMIP)',
+      journal: 'Atmos. Sci. Lett. 12, 162-167',
+      doi: '10.1002/asl.316',
+      relevance: 'Standardisierte Klimamodell-Experimente, die exakt eine Reduktion der Sonneneinstrahlung zur Kompensation von CO2 vorgeben. Der wissenschaftliche Kontext, in dem M3 ein einfaches Toy-Beispiel ist.',
+      manifests: 'M3 §08 (Klima-Engineering)'
+    },
+    {
+      authors: 'Robock, A.',
+      year: 2008,
+      title: '20 reasons why geoengineering may be a bad idea',
+      journal: 'Bull. At. Sci. 64(2), 14-18',
+      doi: '10.2968/064002006',
+      relevance: 'Kritische Einordnung von SRM: Termination-Shock, regionale Ungleichheit, Ozon, Governance und das Kernproblem, dass SRM kein CO2 entzieht. Grundlage der ehrlichen Diskussion in M3 §08.',
+      manifests: 'M3 §08 (Klima-Engineering)'
+    },
   ]
 };
 
