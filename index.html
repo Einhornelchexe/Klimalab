@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Klimalabor — Interaktive Energiebilanz-Klimamodelle</title>
-  <meta name="description" content="Interaktives Klimalabor: die Energiebilanzmodelle M0 bis M2 selbst bedienen, Sensitivitaeten und Kipppunkte verstehen. Keine Klimaprognose." />
+  <meta name="description" content="Interaktives Klimalabor: die Klimamodelle M0 bis M3 selbst bedienen, Sensitivitaeten und Kipppunkte verstehen. Keine Klimaprognose." />
   <meta property="og:title" content="Klimalabor — Interaktive Energiebilanz-Klimamodelle" />
-  <meta property="og:description" content="Interaktives Klimalabor: die Energiebilanzmodelle M0 bis M2 selbst bedienen, Sensitivitaeten und Kipppunkte verstehen. Keine Klimaprognose." />
+  <meta property="og:description" content="Interaktives Klimalabor: die Klimamodelle M0 bis M3 selbst bedienen, Sensitivitaeten und Kipppunkte verstehen. Keine Klimaprognose." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://klimalabor.rholabs.de/" />
   <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
@@ -102,24 +102,41 @@
           <span class="stamp"><span class="pulse"></span>Offene Klimamodell-Pipeline · v0.4</span>
           <h1>Klimamodelle verstehen, <em>nicht nur lesen</em></h1>
           <p class="expert-only lead">Die ZQS-Klimamodell-Pipeline zeigt mit einfachen Modellen, wie Klimavorhersagen von wenigen zentralen Parametern abhängen. KI hilft als Sparring-Partner beim Entwickeln, Prüfen und Kommunizieren — offen und transparent.</p>
-          <p class="simple-only">Diese Seite zeigt, wie einfache Klimamodelle funktionieren — von einer einzigen Temperatur-Zahl über ein Äquator-Pol-Profil bis zur Wärme-Landkarte. Es ist keine Klimavorhersage, sondern ein Werkzeug zum Verstehen: Wie stark hängen die Ergebnisse davon ab, welche Annahmen man trifft?</p>
+          <p class="simple-only">Diese Seite zeigt, wie einfache Klimamodelle funktionieren — von einer einzigen Temperatur-Zahl über ein Äquator-Pol-Profil und eine Wärme-Landkarte bis zu einem dreidimensionalen Kontrast. Es ist keine Klimavorhersage, sondern ein Werkzeug zum Verstehen: Wie stark hängen die Ergebnisse davon ab, welche Annahmen man trifft?</p>
           <div class="hero-visual" aria-hidden="true">
             <svg viewBox="0 0 200 200">
               <defs>
-                <radialGradient id="landingG" cx="0.4" cy="0.35" r="0.6">
-                  <stop offset="0%" stop-color="oklch(1 0.02 95)"/>
-                  <stop offset="40%" stop-color="oklch(0.85 0.17 60)"/>
-                  <stop offset="100%" stop-color="oklch(0.45 0.15 30)"/>
+                <radialGradient id="landingG" cx="0.4" cy="0.34" r="0.66">
+                  <stop offset="0%" stop-color="oklch(0.98 0.03 95)"/>
+                  <stop offset="38%" stop-color="oklch(0.82 0.17 60)"/>
+                  <stop offset="72%" stop-color="oklch(0.60 0.16 35)"/>
+                  <stop offset="100%" stop-color="oklch(0.48 0.16 300)"/>
+                </radialGradient>
+                <radialGradient id="landingHalo" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0%" stop-color="oklch(0.85 0.16 55 / 0.32)"/>
+                  <stop offset="62%" stop-color="oklch(0.70 0.14 40 / 0.08)"/>
+                  <stop offset="100%" stop-color="oklch(0.50 0.16 300 / 0)"/>
                 </radialGradient>
               </defs>
-              <circle cx="100" cy="100" r="72" fill="url(#landingG)" opacity="0.9"/>
-              <circle cx="100" cy="100" r="72" fill="none" stroke="oklch(0.7 0.12 50 / 0.5)" stroke-width="1"/>
-              <g opacity="0.2" stroke="oklch(0.9 0.05 80)" stroke-width="0.6" fill="none">
-                <ellipse cx="100" cy="100" rx="72" ry="18"/>
-                <ellipse cx="100" cy="100" rx="72" ry="36"/>
-                <ellipse cx="100" cy="100" rx="72" ry="54"/>
-                <line x1="100" y1="28" x2="100" y2="172"/>
+              <!-- Atmosphaeren-/Sonnenhalo -->
+              <circle cx="100" cy="100" r="98" fill="url(#landingHalo)"/>
+              <!-- M3-Volumenring: der 3D-Kontrast, der die Modelltreppe abschliesst -->
+              <ellipse cx="100" cy="100" rx="93" ry="30" fill="none" stroke="oklch(0.62 0.15 300 / 0.5)" stroke-width="1" transform="rotate(-16 100 100)"/>
+              <!-- Planet: Farbverlauf von M0 (ember) zu M3 (violett) -->
+              <circle cx="100" cy="100" r="68" fill="url(#landingG)" opacity="0.95"/>
+              <circle cx="100" cy="100" r="68" fill="none" stroke="oklch(0.78 0.12 55 / 0.6)" stroke-width="1"/>
+              <!-- Volles 3D-Gitternetz: Breiten + Laengen + Meridian + Aequator -->
+              <g opacity="0.28" stroke="oklch(0.95 0.04 80)" stroke-width="0.6" fill="none">
+                <ellipse cx="100" cy="100" rx="68" ry="17"/>
+                <ellipse cx="100" cy="100" rx="68" ry="40"/>
+                <ellipse cx="100" cy="100" rx="68" ry="60"/>
+                <ellipse cx="100" cy="100" rx="17" ry="68"/>
+                <ellipse cx="100" cy="100" rx="40" ry="68"/>
+                <line x1="100" y1="32" x2="100" y2="168"/>
+                <line x1="32" y1="100" x2="168" y2="100"/>
               </g>
+              <!-- M0-Ursprungspunkt: aus einer Zahl wird ein Volumen -->
+              <circle cx="13" cy="92" r="3.2" fill="oklch(0.85 0.17 60)" filter="drop-shadow(0 0 5px oklch(0.80 0.18 55 / 0.85))" transform="rotate(-16 100 100)"/>
             </svg>
           </div>
         </div>
@@ -137,7 +154,7 @@
       <!-- Modell-Teaser -->
       <section class="block">
         <div class="wrap">
-          <h2 class="head">Drei Modelle, ein Maßstab</h2>
+          <h2 class="head">Drei Modelle — und ein 3D-Kontrast</h2>
           <div class="models" style="margin-top: 40px;">
             <!-- M0 -->
             <div class="mcard">
@@ -210,6 +227,34 @@
               <p class="simple-only">Eine Wärme-Landkarte der Erwärmung.</p>
               <a class="card-link" href="/m2.html">M2 ansehen →</a>
             </div>
+            <!-- M3 -->
+            <div class="mcard">
+              <div class="visual">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="m3gLanding" cx="0.4" cy="0.36" r="0.64">
+                      <stop offset="0%" stop-color="oklch(0.92 0.05 95)"/>
+                      <stop offset="46%" stop-color="oklch(0.72 0.16 55)"/>
+                      <stop offset="100%" stop-color="oklch(0.5 0.16 300)"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="40" fill="url(#m3gLanding)" filter="drop-shadow(0 0 12px oklch(0.6 0.16 300 / 0.55))"/>
+                  <g fill="none" stroke="oklch(0.96 0.02 80 / 0.32)" stroke-width="0.5">
+                    <ellipse cx="60" cy="60" rx="40" ry="12"/>
+                    <ellipse cx="60" cy="60" rx="40" ry="27"/>
+                    <ellipse cx="60" cy="60" rx="12" ry="40"/>
+                    <ellipse cx="60" cy="60" rx="27" ry="40"/>
+                    <line x1="60" y1="20" x2="60" y2="100"/>
+                  </g>
+                  <circle cx="60" cy="60" r="40" fill="none" stroke="oklch(0.7 0.14 300 / 0.6)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M3 · 3D</span><span class="tag off">Kontrast</span></div>
+              <h3>Das Klima als <em>Volumen</em></h3>
+              <p class="expert-only">ExoPlaSim (3D-GCM): gleiche Globaltemperatur ≠ gleicher Klimazustand — optionaler Kontrast außerhalb der validierten Matrix.</p>
+              <p class="simple-only">Ein echtes 3D-Klimamodell — es zeigt, dass gleiche Durchschnittstemperatur noch nicht gleiches Klima heißt.</p>
+              <a class="card-link" href="/m3.html">M3 ansehen →</a>
+            </div>
           </div>
         </div>
       </section>
@@ -253,6 +298,7 @@
         <p><b>M0</b> · 0D-Feedback-EBM</p>
         <p><b>M1</b> · 1D-latitudinales EBM</p>
         <p><b>M2</b> · TransEBM v1.0</p>
+        <p><b>M3</b> · ExoPlaSim T21 (3D-Kontrast)</p>
       </div>
       <div class="col">
         <h6>Räume</h6>

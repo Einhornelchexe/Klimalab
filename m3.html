@@ -289,7 +289,8 @@
   <div class="wrap">
     <span class="stamp"><span class="pulse"></span>M3 · ExoPlaSim T21 · 3D-Kontrast · optionales Modul · <span id="hero-date">2026-06-30</span></span>
     <h1>Gleiche Temperatur, <em>anderes</em> Klima.</h1>
-    <p class="lead">M0, M1 und M2 rechnen vor allem mit <em class="cyan">Temperatur</em>. M3 ist ein dreidimensionales Klimamodell mittlerer Komplexität — <em>ExoPlaSim</em> — und macht sichtbar, was eine globale Mitteltemperatur verschweigt. Eine CO<sub>2</sub>-Verdopplung erwärmt das Modell um rund 5 K; eine kleine Reduktion der Sonneneinstrahlung kühlt es um denselben Betrag. Zusammen heben sie sich in der Globaltemperatur fast vollständig auf — doch der <em>Klimazustand</em> darunter ist nicht derselbe. Diese Seite zeigt das mit echten Messfeldern, einer Response-Surface und einem Klima-Engineering-Szenario.</p>
+    <p class="lead expert-only">M0, M1 und M2 rechnen vor allem mit <em class="cyan">Temperatur</em>. M3 ist ein dreidimensionales Klimamodell mittlerer Komplexität — <em>ExoPlaSim</em> — und macht sichtbar, was eine globale Mitteltemperatur verschweigt. Eine CO<sub>2</sub>-Verdopplung erwärmt das Modell um rund 5 K; eine kleine Reduktion der Sonneneinstrahlung kühlt es um denselben Betrag. Zusammen heben sie sich in der Globaltemperatur fast vollständig auf — doch der <em>Klimazustand</em> darunter ist nicht derselbe. Diese Seite zeigt das mit echten Messfeldern, einer Response-Surface und einem Klima-Engineering-Szenario.</p>
+    <p class="lead simple-only">Die Modelle M0, M1 und M2 schauen vor allem auf die <em class="cyan">Temperatur</em>. M3 ist ein echtes 3D-Klimamodell (<em>ExoPlaSim</em>) und zeigt, was eine reine Durchschnittstemperatur verschweigt: Mehr CO<sub>2</sub> erwärmt die Erde um rund 5 Grad, eine etwas schwächere Sonne kühlt sie um denselben Betrag. Zusammen gleicht sich das in der Durchschnittstemperatur fast aus — und trotzdem ist das Klima darunter nicht dasselbe. Das zeigt diese Seite mit echten Karten, einer Antwortfläche und einem Geoengineering-Szenario.</p>
 
     <div class="runinfo">
       <div class="cell">
@@ -374,6 +375,8 @@
     <p class="body expert-only">Alle produktiven M3-Läufe verwenden dieselbe Konfiguration: ExoPlaSim in <b>T21</b> (32 × 64 Gitterpunkte), zehn atmosphärische Schichten, <b>35 Modelljahre</b> Laufzeit, ausgewertet über die <b>letzten zehn Jahre</b>. Diese Wahl ist geprüft: Bei 20 Jahren ist das Kontrollklima noch nicht vollständig eingeschwungen, bei 35 Jahren schon. Das Zehn-Jahres-Fenster erwies sich gegenüber einem Zwanzig-Jahres-Fenster als robust (Hauptsignal-Drift unter 0.1 K).</p>
     <p class="body expert-only">Zwei Antriebe werden genutzt: eine <em class="ember">CO<sub>2</sub>-Verdopplung</em> über die Strahlungs-Namelist (300 → 600 ppmv) und eine Skalierung der Solarkonstante (<em class="cyan">solar_scale</em>) als idealisierter Strahlungsantrieb. Die Läufe sind seriell, da keine MPI-Umgebung verfügbar war; mehrere unabhängige Läufe werden als getrennte Prozesse parallel ausgeführt.</p>
     <p class="body simple-only">Damit man Läufe fair vergleichen kann, läuft jeder M3-Lauf nach demselben Rezept: gleiche Auflösung, 35 Jahre lang, ausgewertet über die letzten zehn. Verändert wird nur das, was untersucht wird — mehr CO<sub>2</sub> oder eine etwas schwächere Sonne.</p>
+    <p class="body expert-only">Anders als M0–M2 hat M3 <em>keine</em> geschlossene Energiebilanz-Formel: ExoPlaSim integriert die vollständigen <b>primitiven Gleichungen</b> der Atmosphäre (Impuls, Masse, Energie, Feuchte) numerisch auf dem 3D-Gitter. Die kompakte <em class="ember">Antwortfläche</em> in § 04 ist die empirische Beziehung, die aus diesen Läufen folgt.</p>
+    <p class="body simple-only">Anders als M0–M2 lässt sich M3 nicht in eine einzige Formel pressen: Das 3D-Modell rechnet die volle Physik der Atmosphäre Schritt für Schritt aus. Die einfache <em class="ember">Faustformel</em> in § 04 fasst nur zusammen, was am Ende dabei herauskommt.</p>
   </div>
 </section>
 
@@ -384,6 +387,20 @@
     <h2 class="head">Zwölf echte Läufe spannen eine <em class="ember">Antwortfläche</em> auf.</h2>
     <p class="body expert-only">Ein Screening über zwölf Punkte im Raum aus <b>CO<sub>2</sub>-Faktor</b> und <b>Solar-Skalierung</b> zeichnet das Antwortverhalten nach. Jeder Punkt ist ein vollständiger, eigener ExoPlaSim-Lauf — keine Interpolation, keine Statistik. Aus diesen zwölf Messpunkten ergibt sich eine erstaunlich glatte, nahezu bilineare Fläche: rund <em class="ember">+5.1 K pro CO<sub>2</sub>-Verdopplung</em> und rund <em class="cyan">−2.7 K pro Prozent Solar-Reduktion</em>. Daraus folgt die Faustregel: eine Solar-Reduktion um 2 % entspricht etwa einer CO<sub>2</sub>-Verdopplung.</p>
     <p class="body simple-only">Wir haben das Modell zwölf Mal gerechnet — mit unterschiedlich viel CO<sub>2</sub> und unterschiedlich starker Sonne. Trägt man die Ergebnisse auf, entsteht eine glatte Fläche: Mehr CO<sub>2</sub> hebt die Temperatur, eine schwächere Sonne senkt sie. Beide Effekte sind fast geradlinig — und heben sich an einer bestimmten Linie genau auf.</p>
+
+    <div class="eq">
+      <span class="label">M3 · Response-Surface</span>
+      <span>ΔT<sub>glob</sub> &nbsp;≈&nbsp; 5.1 · log₂(C⁄C₀) <em>−</em> 2.7 · Δs<sub>%</sub></span>
+    </div>
+    <div class="anno">
+      <div class="term">ΔT<sub>glob</sub></div>
+      <div class="txt"><b>Änderung der globalen Mitteltemperatur</b> gegenüber dem Kontrolllauf P0 (in Kelvin).</div>
+      <div class="term">C⁄C₀</div>
+      <div class="txt"><b>CO<sub>2</sub>-Faktor</b> — das Vielfache des Kontroll-CO<sub>2</sub>. Rund <em class="ember">+5.1 K</em> je Verdopplung, an den Polen verstärkt.</div>
+      <div class="term">Δs<sub>%</sub></div>
+      <div class="txt"><b>Solar-Reduktion in Prozent.</b> Rund <em class="cyan">−2.7 K</em> je Prozent — daraus die Faustregel: −2 % Solar ≈ eine CO<sub>2</sub>-Verdopplung.</div>
+    </div>
+    <p class="cap">Exakter Kleinste-Quadrate-Fit aus den zwölf Läufen: <span class="mono">ΔT = 7.39 · ln(C⁄C₀) + 273.45 · (s − 1) + 0.14</span> (r² ≈ 0.999, <em>explorativ</em>, ausdrücklich kein trainiertes Surrogat). Die Koeffizienten stehen auch unter <a href="/pools.html#m3" style="color:var(--violet);">Pools &amp; Formeln</a>.</p>
 
     <div class="two-col">
       <div class="panel large">

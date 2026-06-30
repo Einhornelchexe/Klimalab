@@ -167,9 +167,9 @@
       <section class="block" id="modelltreppe" data-section="modelltreppe">
         <div class="wrap">
           <div class="eyebrow"><span class="n">§ 02</span> Modelldiversität <span class="ln"></span></div>
-          <h2 class="head">Vom Punkt zur Karte — <em>M0, M1, M2</em></h2>
-          <p class="body expert-only">Die drei Modelle der Pipeline unterscheiden sich in ihrer räumlichen Auflösung, teilen aber dieselbe physikalische Grundidee. Sie sind keine Konkurrenten, sondern eine <b>aufeinander aufbauende Werkzeugkette</b> — jedes beleuchtet einen anderen Aspekt der Unsicherheit.</p>
-          <p class="body simple-only">Drei Modelle, drei Auflösungen: M0 ist ein einzelner Punkt (die ganze Erde als eine Zahl), M1 ein Streifen vom Äquator zum Pol, M2 eine ganze Landkarte. Jede Stufe zeigt mehr Details — und braucht mehr Annahmen.</p>
+          <h2 class="head">Vom Punkt zum Volumen — <em>M0, M1, M2</em> + M3</h2>
+          <p class="body expert-only">Die drei Energiebilanzmodelle der Pipeline unterscheiden sich in ihrer räumlichen Auflösung, teilen aber dieselbe physikalische Grundidee. Sie sind keine Konkurrenten, sondern eine <b>aufeinander aufbauende Werkzeugkette</b> — jedes beleuchtet einen anderen Aspekt der Unsicherheit. <b>M3</b> tritt als optionaler 3D-Kontrast daneben: ein vollwertiges Atmosphärenmodell <em>ausserhalb</em> der validierten M0/M1/M2-Matrix, das eine andere Frage stellt.</p>
+          <p class="body simple-only">Drei Modelle, drei Auflösungen: M0 ist ein einzelner Punkt (die ganze Erde als eine Zahl), M1 ein Streifen vom Äquator zum Pol, M2 eine ganze Landkarte. Jede Stufe zeigt mehr Details — und braucht mehr Annahmen. M3 geht noch einen Schritt weiter: ein dreidimensionales Modell der ganzen Atmosphäre, als Kontrast neben den drei geprüften Modellen.</p>
 
           <div class="models" style="margin-top: 40px;">
             <div class="mcard">
@@ -240,10 +240,37 @@
               <p>TransEBM v1.0 (Ziegler &amp; Rehfeld 2021): Ein geographisches 2D‑Feld der Temperaturänderung. Zeigt regionale Muster und Polar‑Amplifikation.</p>
               <div class="out">Ausgabe<b>ΔT(Breite, Länge), Zonalmittel</b></div>
             </div>
+
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <radialGradient id="m3g" cx="0.4" cy="0.38" r="0.62">
+                      <stop offset="0%" stop-color="oklch(0.92 0.05 95)"/>
+                      <stop offset="46%" stop-color="oklch(0.72 0.16 55)"/>
+                      <stop offset="100%" stop-color="oklch(0.5 0.16 300)"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="44" fill="url(#m3g)" filter="drop-shadow(0 0 12px oklch(0.6 0.16 300 / 0.55))"/>
+                  <g fill="none" stroke="oklch(0.96 0.02 80 / 0.3)" stroke-width="0.5">
+                    <ellipse cx="60" cy="60" rx="44" ry="14"/>
+                    <ellipse cx="60" cy="60" rx="44" ry="30"/>
+                    <ellipse cx="60" cy="60" rx="14" ry="44"/>
+                    <ellipse cx="60" cy="60" rx="30" ry="44"/>
+                    <line x1="60" y1="16" x2="60" y2="104"/>
+                  </g>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="oklch(0.7 0.14 300 / 0.6)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M3 · 3D</span><span class="tag off">Kontrast</span></div>
+              <h3>Das Klima<br>als <em>Volumen</em></h3>
+              <p>ExoPlaSim (3D‑GCM, T21): ein optionaler Kontrast <em>ausserhalb</em> der validierten Matrix. Zeigt, dass gleiche Globaltemperatur nicht gleicher Klimazustand bedeutet — getragen von Niederschlag und Meereis.</p>
+              <div class="out">Ausgabe<b>ΔT(Breite, Länge, Höhe), Niederschlag, Meereis</b></div>
+            </div>
           </div>
 
-          <p class="body expert-only" style="margin-top: 32px;">Jedes Modell hat seine eigene Stärke: M0 erlaubt rasche analytische Durchdringung, M1 macht meridionale Umverteilung sichtbar, M2 liefert eine räumliche Vergleichskarte. Die Pipeline verwendet alle drei Seite an Seite — die Ergebnisse werden stets mit der zugehörigen <b>Manifest-ID</b> ausgewiesen.</p>
-          <p class="body simple-only" style="margin-top: 32px;">Jedes Modell hat seine Stärke: M0 ist blitzschnell, M1 zeigt die Verteilung vom Äquator zum Pol, M2 liefert die Landkarte. Die Pipeline nutzt alle drei nebeneinander — jedes Ergebnis trägt seine Kennung (Manifest-ID).</p>
+          <p class="body expert-only" style="margin-top: 32px;">Jedes Modell hat seine eigene Stärke: M0 erlaubt rasche analytische Durchdringung, M1 macht meridionale Umverteilung sichtbar, M2 liefert eine räumliche Vergleichskarte, und M3 setzt als 3D-Modell den Kontrast „gleiche Temperatur ≠ gleicher Zustand“ dagegen. M0–M2 verwendet die Pipeline Seite an Seite und weist die Ergebnisse stets mit der zugehörigen <b>Manifest-ID</b> aus; M3 läuft als optionaler Kontrast separat.</p>
+          <p class="body simple-only" style="margin-top: 32px;">Jedes Modell hat seine Stärke: M0 ist blitzschnell, M1 zeigt die Verteilung vom Äquator zum Pol, M2 liefert die Landkarte, M3 das dreidimensionale Volumen. Die geprüfte Reihe M0 bis M2 nutzt die Pipeline nebeneinander — jedes Ergebnis trägt seine Kennung (Manifest-ID); M3 kommt als zusätzlicher Kontrast dazu.</p>
         </div>
       </section>
 
@@ -412,6 +439,7 @@
         <p><b>M0</b> · 0D-Feedback-EBM</p>
         <p><b>M1</b> · 1D-latitudinales EBM</p>
         <p><b>M2</b> · TransEBM v1.0</p>
+        <p><b>M3</b> · ExoPlaSim T21 (3D-Kontrast)</p>
       </div>
       <div class="col">
         <h6>Räume</h6>

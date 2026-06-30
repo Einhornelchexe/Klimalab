@@ -179,7 +179,7 @@ export function discussionM2(M) {
 // ---------------------------------------------------------------------------
 // Querschnitt
 // ---------------------------------------------------------------------------
-export function discussionCross(M) {
+export function discussionCross(M, D) {
   const m0 = sum(M, 'M0_P1', 'delta_temperature');
   const m1 = sum(M, 'M1_P1', 'delta_temperature');
   const m2 = sum(M, 'M2_P1_broad', 'delta_temperature');
@@ -189,6 +189,12 @@ export function discussionCross(M) {
   const m1grad = sum(M, 'M1_P1', 'equator_to_pole_gradient');
   const r2test = valR2Test(M, 'M2_P1_broad');
 
+  // Optionaler 3D-Kontrast M3 (aus /m3_data.json); nur wenn geladen.
+  const comb = D && D.equilibrium && D.equilibrium.comparisons && D.equilibrium.comparisons.COMBINED_vs_P0;
+  const ensP = D && D.ensemble && D.ensemble.deltas_vs_control && D.ensemble.deltas_vs_control.COMBINED && D.ensemble.deltas_vs_control.COMBINED.precip;
+  const combDt = (comb && Number.isFinite(comb.dGMT_K)) ? f(comb.dGMT_K, 2) : null;
+  const ensPrecipSn = (ensP && Number.isFinite(ensP.signal_to_noise)) ? f(ensP.signal_to_noise, 1) : null;
+
   let inner = `
     <p class="body expert-only"><b>1. Dasselbe Daempfungsprinzip in drei Sprachen.</b> Quer ueber alle drei Modelle ist es immer eine Strahlungs-Daempfungsgroesse, die das Ergebnis dominiert — λ in M0, B_OLR in M1 (B_OLR_p1), B_damping in M2 (M2_P1_broad). Das ist der robusteste Befund der Pipeline: die Klimasensitivitaet wird durch die Effizienz der Waermeabstrahlung kontrolliert, unabhaengig von der Modellauflösung.</p>
     <p class="body expert-only"><b>2. Die ΔT-Werte sind nicht 1:1 vergleichbar.</b> M0_P1 (${m0 ? f(m0.q50, 2) : '—'} K) und M1_P1 (${m1 ? f(m1.q50, 2) : '—'} °C) zeigen ein echtes 2×CO₂-Erwaermungssignal; M2_P1_broad (${m2 ? f(m2.q50, 2) : '—'} °C) ist dagegen eine Anomalie relativ zur CO₂-Basis und enthaelt kein 2×CO₂-Forcing. Man darf diese drei Zahlen also nicht gleichsetzen — vergleichbar sind die <em>Mechanismen</em> und die <em>relativen Sensitivitaeten</em>, nicht die absoluten Betraege.</p>
@@ -196,16 +202,68 @@ export function discussionCross(M) {
     <p class="body expert-only"><b>4. Robustheit nimmt mit Komplexitaet ab.</b> M0 ist im P1-Raum eng und stabil; M1 und M2 zeigen in P2 strukturelle Fragilitaet (Eis-Albedo-Kollaps, extreme Polar-Amplifikation, entartete Sensitivitaeten). Mehr Physik bedeutet mehr Wege, auf denen das Modell kippen kann — ein wichtiger Hinweis darauf, wo kuenftige Arbeit ansetzen muss.</p>
     <p class="body expert-only"><b>5. Stimmt das ueberhaupt mit der Welt ueberein?</b> Der Referenzrahmen ist plausibel: M1_P1 liefert eine absolute Mitteltemperatur von ${m1gmt ? f(m1gmt.q50, 1) : '—'} °C (beobachtet ~14 °C) und einen Aequator-Pol-Gradienten von ${m1grad ? f(m1grad.q50, 0) : '—'} K (beobachtet ~45 K im Jahresmittel); das M0-ECS von ${m0 ? f(m0.q50, 1) : '—'} K liegt mitten im AR6-Band (2.5–4 K, Bestwert 3 K). Die Referenzlaeufe sind also nicht nur intern konsistent, sondern treffen die Groessenordnung der Realitaet — das gibt den relativen Sensitivitaeten erst Gewicht. Streng genommen ist das ein Plausibilitaets-Check, keine formale Validierung gegen Reanalyse-Daten.</p>
     <p class="body expert-only"><b>6. Nicht jedes Manifest ist ein eigener Befund.</b> Mehrere der 30 Manifeste sind Konsistenz-Proben, keine unabhaengigen Ergebnisse: <em>co2_mapping</em> ≡ <em>standard</em> bei voller Verdopplung, <em>aerosols</em> ≡ <em>broad</em> solange F_aer fix bleibt, <em>M0_P2_aerosols</em> ≡ P0. Sie beweisen, dass die Pipeline sauber rechnet — man darf die Manifest-Zahl aber nicht mit der Zahl unabhaengiger Aussagen verwechseln.</p>
-    <p class="body expert-only"><b>7. Das M2-Surrogat ist nachweislich belastbar.</b> Anders als die reinen Trainings-Fits ist das Ridge-Surrogat fuer M2_P1_broad out-of-sample validiert: ein eigenes LHS-100-Design liefert einen Holdout-r²_test von ${r2test} (≈ 0.9995 ueber alle vier Targets), bestaetigt per 5-fach-Kreuzvalidierung. Das trennt einen <em>gemessenen</em> Generalisierungsbeleg von blosser Anpassungsguete — und gilt nur fuer dieses eine Manifest, nicht pauschal fuer alle Surrogate.</p>
+    <p class="body expert-only"><b>7. Das M2-Surrogat ist nachweislich belastbar.</b> Anders als die reinen Trainings-Fits ist das Ridge-Surrogat fuer M2_P1_broad out-of-sample validiert: ein eigenes LHS-100-Design liefert einen Holdout-r²_test von ${r2test} (≈ 0.9995 ueber alle vier Targets), bestaetigt per 5-fach-Kreuzvalidierung. Das trennt einen <em>gemessenen</em> Generalisierungsbeleg von blosser Anpassungsguete — und gilt nur fuer dieses eine Manifest, nicht pauschal fuer alle Surrogate.</p>${combDt ? `
+    <p class="body expert-only"><b>8. Der 3D-Kontrast M3 setzt einen eigenen Akzent — ausserhalb der Matrix.</b> Was M0–M2 als Energiebilanzmodelle teilen, kann keines von ihnen pruefen: ob bei <em>gleicher</em> Globaltemperatur auch der <em>Klimazustand</em> gleich bleibt. Das vollwertige 3D-Modell <b>M3</b> (ExoPlaSim, optionaler Kontrast) zeigt am Kompensationsfall, dass das nicht so ist: CO₂-Verdopplung und −2 % Solar heben die Mitteltemperatur fast auf (${combDt} K), aber der Niederschlag bleibt verschoben${ensPrecipSn ? ` (Signal-Rausch-Verhaeltnis ${ensPrecipSn} im Ensemble — ein echtes Signal)` : ''}. M3 zaehlt nicht zur validierten M0/M1/M2-Reihe und liefert keine P0/P1/P2-Statistik; es ist ein <em>qualitatives</em> Gegenstueck, das die Grenze des „eine Zahl genuegt“-Denkens markiert.</p>` : ''}
     <p class="body simple-only"><b>1. Immer dieselbe Bremse.</b> In allen drei Modellen entscheidet vor allem eine Größe über die Erwärmung: wie gut die Erde Wärme ins All abstrahlt. Das ist das stabilste Ergebnis der ganzen Pipeline.</p>
     <p class="body simple-only"><b>2. Die drei Zahlen nicht gleichsetzen.</b> M0 und M1 zeigen eine echte CO₂-Erwärmung, M2 dagegen einen Wert relativ zu einem Bezugspunkt. Vergleichbar sind die Mechanismen, nicht die nackten Zahlen.</p>
     <p class="body simple-only"><b>3. Der Pol-Widerspruch.</b> M1 sagt: an den Polen verstärkt sich die Erwärmung NICHT. M2 sagt: doch, deutlich. Kein Fehler, sondern Folge unterschiedlicher Modelle — und die Lehre: Eine einzelne Modellzahl wäre irreführend, erst der Vergleich zeigt die Unsicherheit.</p>
     <p class="body simple-only"><b>4. Mehr Physik, mehr Bruchstellen.</b> Das einfachste Modell ist am stabilsten; die komplexeren kippen unter Extrem-Annahmen leichter. Mehr Detail heißt auch: mehr Wege, auf denen ein Modell aus dem Ruder läuft.</p>
     <p class="body simple-only"><b>5. Passt das zur echten Welt?</b> Ja: Die Referenzläufe treffen die Größenordnung der Realität — rund 14 °C globale Mitteltemperatur, etwa 45 Grad Unterschied zwischen Äquator und Pol, und eine CO₂-Empfindlichkeit von rund 3 Grad, die genau im offiziellen IPCC-Bereich liegt. Erst das macht die Vergleiche überhaupt aussagekräftig.</p>
     <p class="body simple-only"><b>6. Nicht jede Kachel ist eine eigene Erkenntnis.</b> Einige Manifeste sind nur Kontroll-Checks, die zeigen, dass verschiedene Rechenwege zusammenpassen — keine neuen Ergebnisse. Viele Manifeste heißt also nicht automatisch viele unabhängige Aussagen.</p>
-    <p class="body simple-only"><b>7. Das M2-Ersatzmodell wurde wirklich getestet.</b> Für M2_P1_broad wurde das Ersatzmodell an neuen, ungesehenen Daten geprüft und besteht (Testgüte ≈ Trainingsgüte). Das ist ein echter Beleg, dass es verallgemeinert — und gilt nur für dieses eine Manifest.</p>
+    <p class="body simple-only"><b>7. Das M2-Ersatzmodell wurde wirklich getestet.</b> Für M2_P1_broad wurde das Ersatzmodell an neuen, ungesehenen Daten geprüft und besteht (Testgüte ≈ Trainingsgüte). Das ist ein echter Beleg, dass es verallgemeinert — und gilt nur für dieses eine Manifest.</p>${combDt ? `
+    <p class="body simple-only"><b>8. M3 — das 3D-Modell stellt eine eigene Frage.</b> M0 bis M2 können nicht prüfen, ob „gleich warm“ auch „gleiches Klima“ heißt. Das große 3D-Modell M3 (ein Kontrast außerhalb der geprüften Reihe) zeigt: Mehr CO₂ und eine gedimmte Sonne heben sich in der Temperatur fast auf — aber der Regen bleibt verschoben. Eine einzige Zahl (die Mitteltemperatur) genügt also nicht, um das Klima zu beschreiben.</p>` : ''}
   `;
   inner += caveat('Keine dieser Zahlen ist eine Klimaprognose. P0 ist eine didaktische Referenzwahl, P1 die literaturgestuetzte Unsicherheit, P2 ein Stresstest. Belastbare Projektionen brauchen gekoppelte Erdsystemmodelle und Beobachtungsdaten (vgl. IPCC AR6).');
   inner += caveat('Keine dieser Zahlen ist eine Klimaprognose. „Referenz“ ist eine Standardwahl, „Plausible Spanne“ die realistische Unsicherheit, „Stresstest“ absichtlich extrem. Verlässliche Projektionen brauchen große, gekoppelte Erdsystemmodelle und Messdaten (IPCC AR6).', { cls: 'simple-only', prefix: '' });
   return shell('Querschnitt — was die Modelle gemeinsam und unterschiedlich sagen', inner);
+}
+
+// ---------------------------------------------------------------------------
+// M3 — optionaler 3D-Kontrast (ExoPlaSim). D = geparstes /m3_data.json.
+// Wie ueberall: keine erfundenen Zahlen. Alle Werte werden zur Laufzeit aus D
+// gelesen; fehlt ein Wert, erscheint '—' statt einer geratenen Zahl.
+// ---------------------------------------------------------------------------
+export function discussionM3(D) {
+  if (!D || !D.equilibrium) {
+    return shell('M3 — 3D-Kontrast (Daten nicht geladen)',
+      `<p class="body expert-only">Die M3-Kennzahlen (<span class="mono">/m3_data.json</span>) konnten nicht geladen werden — die Diskussion bleibt leer, statt geratene Werte zu zeigen.</p>
+       <p class="body simple-only">Die M3-Daten konnten nicht geladen werden. Statt erfundener Zahlen bleibt dieser Abschnitt leer.</p>`);
+  }
+
+  // Signierter Formatter mit typografischem Minus (U+2212) und explizitem Plus.
+  const sg = (v, d = 2, unit = 'K') => {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+    const s = v > 0 ? '+' : (v < 0 ? '−' : '±');
+    return `${s}${f(Math.abs(v), d)}${unit ? ' ' + unit : ''}`;
+  };
+
+  const eq = D.equilibrium.comparisons || {};
+  const co2 = eq.CO2_2X_vs_P0 || {};
+  const sol = eq.SOLAR_vs_P0 || {};
+  const comb = eq.COMBINED_vs_P0 || {};
+  const p0 = D.equilibrium.P0 || {};
+  const ens = (D.ensemble && D.ensemble.deltas_vs_control && D.ensemble.deltas_vs_control.COMBINED) || {};
+  const term = (D.termination && D.termination.diagnostics) || {};
+  const der = (D.screening && D.screening.derived) || {};
+
+  const p0c = Number.isFinite(p0.GMT_C) ? f(p0.GMT_C, 1) : '—';
+  const sn = (o) => (o && Number.isFinite(o.signal_to_noise)) ? f(o.signal_to_noise, 1) : '—';
+  const co2dbl = Number.isFinite(der.dT_per_co2_doubling_K) ? sg(der.dT_per_co2_doubling_K, 1) : '—';
+  const solpct = Number.isFinite(der.dT_per_minus1pct_solar_K) ? sg(der.dT_per_minus1pct_solar_K, 1) : '—';
+  const rec20 = (term && term.fraction_recovered && Number.isFinite(term.fraction_recovered['20yr']))
+    ? f(term.fraction_recovered['20yr'] * 100, 1) : '—';
+
+  let inner = `
+    <p class="body expert-only">M3 verlaesst die Energiebilanz-Ebene: <b>ExoPlaSim</b> ist ein vollwertiges 3D-Atmosphaerenmodell (T21, 32×64-Gitter, 10 Schichten). Es steht bewusst <b>ausserhalb</b> der validierten M0/M1/M2-Matrix — kein P0/P1/P2, sondern ein <b>physikalischer Kontrast</b>. Aussagekraeftig sind die <em>Differenzen zwischen Szenarien</em>; die Absolutwerte (Gleichgewichts-Referenz <b>P0</b> ≈ ${p0c} °C, 35 Modelljahre, Analysefenster last10) bleiben grob, weil ein einzelner T21-Lauf nicht auf reale Mitteltemperaturen kalibriert ist.</p>
+    <p class="body expert-only"><b>Drei Gleichgewichtslaeufe, ein Kompensationsknoten.</b> Eine CO₂-Verdopplung erwaermt um ${sg(co2.dGMT_K, 2)} (Polar-Amplifikation ${f(co2.polar_amplification, 2)}), eine Solar-Reduktion um −2 % kuehlt um ${sg(sol.dGMT_K, 2)} (PA ${f(sol.polar_amplification, 2)}). Kombiniert man beides, bleibt von der Globaltemperatur fast nichts uebrig: ${sg(comb.dGMT_K, 2)} (PA ${f(comb.polar_amplification, 2)}). Der explorative Response-Surface-Fit bestaetigt die Hebel quantitativ — ${co2dbl} je CO₂-Verdopplung, ${solpct} je −1 % Solar; eine Solar-Reduktion von rund 2 % hebt eine CO₂-Verdopplung also nahezu exakt auf.</p>
+    <p class="body expert-only"><b>Die Kernaussage — gleiche Temperatur ist nicht gleicher Zustand.</b> Genau hier zeigt das 3D-Modell, was ein reines Temperatur-Modell nicht kann: Im kompensierten Lauf steht das Thermometer fast still, der Klimazustand aber nicht. Das Initialbedingungs-Ensemble trennt Signal von interner Variabilitaet (Signal-Rausch-Verhaeltnis S/N, Schwelle ${f((D.ensemble && D.ensemble.sn_threshold) || 2, 0)}): der <b>Niederschlag</b> sinkt um ${sg(ens.precip && ens.precip.delta, 3, 'mm/Tag')} bei S/N ${sn(ens.precip)} — robust; die Globaltemperatur traegt ein kleines, reales Rest-Cooling von ${sg(ens.GMT && ens.GMT.delta, 2)} (S/N ${sn(ens.GMT)}); Aequator-Pol-Gradient, raeumliche Varianz und Strahlungsbilanz liegen dagegen bei S/N ≈ 1 (${sn(ens.EP_gradient)} / ${sn(ens.spatial_variance)} / ${sn(ens.TOA)}) und sind <b>Rauschen</b>. Der Rest-Unterschied wird also vom Niederschlag (und vom Meereis) getragen, nicht vom Temperaturmuster.</p>
+    <p class="body expert-only"><b>Und die Kompensation ist fragil.</b> Ein Termination-Shock-Experiment (Solar-Abschaltung bei laufendem 2×CO₂) zeigt: faellt die kuenstliche Abdunklung weg, springt die Temperatur sofort um ${sg(term.initial_jump_K, 2)} und erwaermt mit ${sg(term.warming_rate_K_per_year, 2, 'K/Jahr')} weiter — nach 20 Jahren sind ${rec20} % der CO₂-Antwort wiederhergestellt. Die Strahlungsbilanz kippt dabei von ${f(term.toa_pre_W_m2, 2)} ueber +${f(term.toa_post_W_m2, 2)} zurueck auf ${f(term.toa_final_W_m2, 2)} W/m². Solar-Geoengineering verschiebt das Problem, es loest es nicht.</p>
+    <p class="body simple-only">M3 ist das „grosse“ 3D-Modell (ExoPlaSim). Es gehoert bewusst NICHT zur geprueften Reihe M0–M2, sondern liefert einen Kontrast. Wichtig sind die Unterschiede zwischen den Szenarien — die genauen Absolutwerte sind nur grob.</p>
+    <p class="body simple-only"><b>Drei Laeufe, die sich fast aufheben.</b> Mehr CO₂ macht es rund ${sg(co2.dGMT_K, 1)} waermer, die Sonne um 2 % zu dimmen rund ${sg(sol.dGMT_K, 1)} kaelter. Beides zusammen: fast genau null (${sg(comb.dGMT_K, 2)}). Eine Sonnen-Abdunklung von etwa 2 % gleicht eine CO₂-Verdopplung also fast perfekt aus.</p>
+    <p class="body simple-only"><b>Das Wichtigste: „gleich warm“ heisst nicht „gleiches Klima“.</b> Obwohl das Thermometer im Misch-Lauf fast still steht, bleibt der Regen verschoben — er sinkt um ${sg(ens.precip && ens.precip.delta, 3, 'mm/Tag')}, und Wiederholungslaeufe zeigen: das ist ein echtes, klares Signal (kein Zufall). Auch das Meereis aendert sich. Die Temperatur allein verschweigt diese Verschiebung.</p>
+    <p class="body simple-only"><b>Und der Trick ist fragil.</b> Schaltet man die Sonnen-Abdunklung wieder aus, springt die Temperatur sofort nach oben — nach rund 20 Jahren ist fast die ganze CO₂-Erwaermung (${rec20} %) zurueck. Die Sonne zu dimmen verschiebt das Problem nur, es loest es nicht.</p>
+  `;
+  inner += caveat('M3-Differenzen sind aussagekraeftig, die Absolutwerte grob — ein einzelner T21-Lauf ist keine kalibrierte Klimaprognose. Die „Solar-Reduktion“ ist ein <em>idealisierter</em> Stellvertreter fuer Solar-Geoengineering (gleichmaessig weniger Sonne), kein echtes Schwefel-Aerosol mit eigener Optik. Die Ensemble-Streuungen schaetzen die interne Variabilitaet, sie sind keine Konfidenzintervalle.');
+  inner += caveat('M3 zeigt Unterschiede gut, exakte Absolutwerte nur grob — es ist keine geeichte Vorhersage. Das „Sonne dimmen“ ist eine idealisierte Modell-Annahme, kein echter Aerosol-Eingriff. Und die Wiederholungsläufe schätzen nur die natürliche Schwankung, sie sind keine garantierte Bandbreite.', { cls: 'simple-only', prefix: 'Was man hier nicht ablesen darf:' });
+  return shell('M3 — gleiche Temperatur, anderer Zustand', inner);
 }

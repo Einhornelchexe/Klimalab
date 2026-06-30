@@ -30,7 +30,7 @@ export function tiefModelltreppe() {
   return `
   <div class="panel" style="margin-top:28px;">
     <div class="eyebrow"><span class="n">Vertiefung</span> &nbsp;·&nbsp; Warum drei Modelle statt einem? <span class="ln"></span></div>
-    <p class="body">Jedes der drei Modelle beantwortet eine <b>andere Frage</b>, und keines ist "besser":</p>
+    <p class="body">Jedes Modell beantwortet eine <b>andere Frage</b>, und keines ist „besser“ — drei Energiebilanzmodelle und, als optionaler 3D-Kontrast, M3:</p>
     <div class="anno">
       <div class="term">M0</div>
       <div class="txt"><b>Wie empfindlich ist das Klima global?</b> Eine einzige Mitteltemperatur, analytisch loesbar in Sekunden. Ideal, um schnell zu verstehen, welcher Parameter ueberhaupt zaehlt.</div>
@@ -38,6 +38,8 @@ export function tiefModelltreppe() {
       <div class="txt"><b>Wie verteilt sich die Erwaermung vom Aequator zum Pol — und was macht das Eis?</b> M1 fuegt die geographische Breite und den Waermetransport hinzu, dadurch werden Aequator-Pol-Gradient, Polar-Amplifikation und die Eis-Albedo-Rueckkopplung sichtbar.</div>
       <div class="term">M2</div>
       <div class="txt"><b>Wie sieht das Muster auf einer echten Karte aus?</b> Das 2D-TransEBM liefert ein geographisches Feld und damit die raeumliche Varianz — regionale Unterschiede, die ein Punkt- oder Profilmodell nicht zeigen kann.</div>
+      <div class="term">M3</div>
+      <div class="txt"><b>Bleibt bei gleicher Globaltemperatur auch der Klimazustand gleich?</b> Das dreidimensionale ExoPlaSim (optionaler Kontrast <em>ausserhalb</em> der validierten M0/M1/M2-Matrix) zeigt: Eine CO₂-Verdopplung und eine Solar-Reduktion heben sich in der Mitteltemperatur fast auf — Niederschlag und Meereis aber bleiben verschoben.</div>
     </div>
     <p class="body expert-only" style="margin-top:16px;">Der eigentliche Gewinn liegt im <b>Vergleich</b>: Was in allen drei Modellen gleich erscheint, ist robust. Wo sie sich unterscheiden, wird die Modellabhaengigkeit sichtbar — etwa bei der Polar-Amplifikation, deren Vorzeichen zwischen M1 und M2 wechselt. Eine einzelne Modellzahl koennte diesen Unterschied nie aufdecken.</p>
     <p class="body simple-only" style="margin-top:16px;">Der eigentliche Gewinn liegt im Vergleich: Was in allen drei Modellen gleich aussieht, ist verlässlich. Wo sie sich unterscheiden — etwa beim Vorzeichen der Pol-Verstärkung — wird sichtbar, wie sehr es vom Modell abhängt. Eine einzelne Zahl könnte das nie zeigen.</p>

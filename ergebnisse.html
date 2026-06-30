@@ -191,6 +191,7 @@
           <a href="#m0-diskussion">M0</a>
           <a href="#m1-diskussion">M1</a>
           <a href="#m2-diskussion">M2</a>
+          <a href="#m3-diskussion">M3</a>
           <a href="#querschnitt">Querschnitt &amp; Grenzen</a>
         </div>
       </nav>
@@ -200,8 +201,8 @@
         <div class="wrap">
           <div class="eyebrow"><span class="n">§ 01</span> Überblick <span class="ln"></span></div>
           <h2 class="head">Was die drei Modelle gemeinsam zeigen</h2>
-          <p class="body expert-only">M0, M1 und M2 sind keine Konkurrenten, sondern eine aufeinander aufbauende Werkzeugkette. M0 fragt: <em>Wie empfindlich ist das globale Klima?</em> M1 ergänzt: <em>Wie verteilt sich die Erwärmung vom Äquator zum Pol?</em> M2 kartiert die Antwort schliesslich auf einer geographischen Karte. Die folgende Übersicht zeigt eine zentrale Kennzahl jedes Modells – die mit dem Median der P1‑Unsicherheitsspanne – mitsamt dem zugehörigen Manifest.</p>
-          <p class="body simple-only">Drei Modelle, die aufeinander aufbauen. Das erste fragt: Wie stark heizt sich die Erde insgesamt auf? Das zweite: Wo wird es wärmer — eher am Äquator oder an den Polen? Das dritte malt daraus eine Landkarte. Jede Stufe ist etwas genauer. Unten siehst du von jedem Modell eine wichtige Kennzahl.</p>
+          <p class="body expert-only">M0, M1 und M2 sind keine Konkurrenten, sondern eine aufeinander aufbauende Werkzeugkette. M0 fragt: <em>Wie empfindlich ist das globale Klima?</em> M1 ergänzt: <em>Wie verteilt sich die Erwärmung vom Äquator zum Pol?</em> M2 kartiert die Antwort schliesslich auf einer geographischen Karte. Die folgende Übersicht zeigt eine zentrale Kennzahl jedes Modells – die mit dem Median der P1‑Unsicherheitsspanne – mitsamt dem zugehörigen Manifest. Daneben steht <b>M3</b> als optionaler 3D-Kontrast <em>ausserhalb</em> der validierten Matrix: seine Kennzahl ist nicht eine P1-Spanne, sondern die Gleichgewichts-Reaktion auf eine CO₂-Verdopplung.</p>
+          <p class="body simple-only">Drei Modelle, die aufeinander aufbauen. Das erste fragt: Wie stark heizt sich die Erde insgesamt auf? Das zweite: Wo wird es wärmer — eher am Äquator oder an den Polen? Das dritte malt daraus eine Landkarte. Jede Stufe ist etwas genauer. Unten siehst du von jedem Modell eine wichtige Kennzahl. Ganz rechts kommt M3 dazu — das grosse 3D-Modell, als Kontrast neben den dreien.</p>
           <div class="models">
             <div class="mcard">
               <div class="visual visual-sm">
@@ -274,6 +275,34 @@
               <p class="simple-only">M2 zeichnet eine Wärme-Landkarte: Wo erwärmt es sich wie stark? So sieht man, dass nicht überall gleich viel passiert — die Pole reagieren am kräftigsten.</p>
               <div class="out">ΔT-Median: <span id="m2-dt-median">…</span>/ °C</div>
               <div class="out" style="font-size:11px;color:var(--mute2)">M2_P0 / M2_P1_broad / M2_P2</div>
+            </div>
+            <div class="mcard">
+              <div class="visual visual-sm">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <radialGradient id="m3gErg" cx="0.4" cy="0.38" r="0.62">
+                      <stop offset="0%" stop-color="oklch(0.92 0.05 95)"/>
+                      <stop offset="46%" stop-color="oklch(0.72 0.16 55)"/>
+                      <stop offset="100%" stop-color="oklch(0.5 0.16 300)"/>
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="44" fill="url(#m3gErg)" filter="drop-shadow(0 0 12px oklch(0.6 0.16 300 / 0.55))"/>
+                  <g fill="none" stroke="oklch(0.96 0.02 80 / 0.3)" stroke-width="0.5">
+                    <ellipse cx="60" cy="60" rx="44" ry="14"/>
+                    <ellipse cx="60" cy="60" rx="44" ry="30"/>
+                    <ellipse cx="60" cy="60" rx="14" ry="44"/>
+                    <ellipse cx="60" cy="60" rx="30" ry="44"/>
+                    <line x1="60" y1="16" x2="60" y2="104"/>
+                  </g>
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="oklch(0.7 0.14 300 / 0.6)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="head"><span class="id">M3 · 3D</span><span class="tag off">Kontrast</span></div>
+              <h3>3D-Gleichgewicht</h3>
+              <p class="expert-only">Das vollwertige 3D-Modell ExoPlaSim — hier die Gleichgewichts-Erwärmung bei einer CO₂-Verdopplung (ausserhalb der P0/P1/P2-Matrix).</p>
+              <p class="simple-only">M3 ist das grosse 3D-Modell. Diese Zahl sagt, wie stark es sich im Gleichgewicht erwärmt, wenn man das CO₂ verdoppelt.</p>
+              <div class="out">2×CO₂: <span id="m3-co2-dt">…</span>/ K</div>
+              <div class="out" style="font-size:11px;color:var(--mute2)">M3 · ExoPlaSim T21 (3D-Kontrast)</div>
             </div>
           </div>
           <p class="body expert-only" style="margin-top: 20px; font-size: 15px;">Die Werte sind der Median (50. Perzentil) der P1‑Unsicherheitsverteilung. Der vollständige Datensatz findet sich im Export; jede einzelne Zahl kann über die Manifest‑ID nachgeschlagen werden.</p>
@@ -389,10 +418,26 @@
         </div>
       </section>
 
-      <!-- Section 05: Querschnitt -->
+      <!-- Section 05: M3 Diskussion (3D-Kontrast, ausserhalb der Matrix) -->
+      <section class="block" id="m3-diskussion" data-section="m3-diskussion">
+        <div class="wrap">
+          <div class="eyebrow"><span class="n">§ 05</span> M3 – Der 3D-Kontrast <span class="ln"></span></div>
+          <h2 class="head">Wenn die eine Zahl nicht mehr genügt</h2>
+          <p class="body expert-only">M3 verlässt die Energiebilanz-Ebene und rechnet mit einem vollwertigen 3D-Atmosphärenmodell (ExoPlaSim, T21). Es gehört bewusst <b>nicht</b> zur validierten M0/M1/M2-Reihe und liefert keine P0/P1/P2-Statistik – deshalb gibt es hier keine Forest- oder Tornado-Plots, sondern Gleichgewichtsläufe und ein Initialbedingungs-Ensemble. Die Kernfrage ist eine, die ein reines Temperatur-Modell nicht beantworten kann: Bleibt bei <em>gleicher</em> Globaltemperatur auch der Klimazustand gleich?</p>
+          <p class="body simple-only">M3 ist das grosse 3D-Modell. Es gehört absichtlich nicht zur geprüften Reihe M0–M2 — darum gibt es hier keine Balken-Diagramme, sondern Gleichgewichts-Vergleiche. Seine wichtigste Frage: Wenn es gleich warm ist, ist dann auch das Klima gleich? Die ausführliche Diskussion mit allen Zahlen steht direkt darunter.</p>
+
+          <div class="warn-strip" style="margin-top: 26px;">
+            <div class="icon">◇</div>
+            <p class="t expert-only"><b>M3 steht ausserhalb der validierten Matrix.</b><small>Differenzen zwischen Szenarien sind aussagekräftig, die Absolutwerte eines einzelnen T21-Laufs bleiben grob. Die „Solar-Reduktion“ ist ein idealisierter Stellvertreter für Solar-Geoengineering, kein echtes Schwefel-Aerosol. Keine Klimaprognose.</small></p>
+            <p class="t simple-only"><b>M3 ist ein Kontrast, keine geprüfte Vorhersage.</b><small>Die Unterschiede zwischen den Läufen sind belastbar, die genauen Absolutwerte nur grob. Das „Sonne dimmen“ ist eine idealisierte Annahme, kein echter Aerosol-Eingriff.</small></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 06: Querschnitt -->
       <section class="block" id="querschnitt" data-section="querschnitt">
         <div class="wrap">
-          <div class="eyebrow"><span class="n">§ 05</span> Querschnitt &amp; Grenzen <span class="ln"></span></div>
+          <div class="eyebrow"><span class="n">§ 06</span> Querschnitt &amp; Grenzen <span class="ln"></span></div>
           <h2 class="head">Was die Modelle gemeinsam zeigen – und was sie nicht können</h2>
           <p class="body expert-only">Trotz unterschiedlicher Komplexität zeichnen alle drei Modelle ein konsistentes Bild: Die Klimasensitivität hängt entscheidend von der Rückkopplungsstärke λ (bzw. den analogen Dämpfungsparametern) ab. Die Unsicherheit ist gross – ein Faktor, der sich durch die Pipeline zieht und durch die P1‑Spannweiten sichtbar wird. P0 liefert einen einzelnen, didaktisch motivierten Satz von Werten; P2 zeigt, was unter extremen, teils unphysikalischen Bedingungen passiert.</p>
           <p class="body simple-only">Ein Muster zieht sich durch alle drei Modelle: Wie stark sich das Klima erwärmt, hängt vor allem davon ab, wie gut die Erde Wärme abstrahlt. Gleichzeitig ist die Unsicherheit groß — und das ehrlich zu zeigen ist Absicht, kein Makel.</p>
@@ -418,6 +463,7 @@
         <p><b>M0</b> · 0D-Feedback-EBM</p>
         <p><b>M1</b> · 1D-latitudinales EBM</p>
         <p><b>M2</b> · TransEBM v1.0</p>
+        <p><b>M3</b> · ExoPlaSim T21 (3D-Kontrast)</p>
       </div>
       <div class="col">
         <h6>Räume</h6>

@@ -5,7 +5,7 @@ import { COL, forest, swarm, tornado, scatter, ranking } from './charts.js';
 import { getReadingHelp } from './lesehilfe-content.js';
 import { initTooltips } from './tooltip.js';
 import { linkGlossaryTerms } from './glossary-linker.js';
-import { discussionM0, discussionM1, discussionM2, discussionCross } from './discussion.js';
+import { discussionM0, discussionM1, discussionM2, discussionCross, discussionM3 } from './discussion.js';
 import { initDidaktikMode, onModeChange, getMode } from './didaktik-mode.js';
 
 function fmt(v, d = 2) {
@@ -83,6 +83,15 @@ async function initPage() {
   const M = {};
   manifests.forEach(m => { if (m && m.manifest_id) M[m.manifest_id] = m; });
 
+  // M3 (optionaler 3D-Kontrast) aus statischem JSON; ein Fehler bricht die Seite nicht.
+  let m3data = null;
+  try {
+    const r = await fetch('/m3_data.json');
+    if (r.ok) m3data = await r.json();
+  } catch (e) {
+    console.warn('M3-Daten (/m3_data.json) nicht ladbar:', e);
+  }
+
   const get = (idx) => manifests[idx];
 
   const m0p1 = get(1);
@@ -117,6 +126,11 @@ async function initPage() {
   } else {
     setSpan('m2-dt-median', null);
   }
+
+  // M3: Gleichgewichts-Erwaermung bei CO2-Verdopplung (aus /m3_data.json, kein P1-Median).
+  const m3co2 = m3data && m3data.equilibrium && m3data.equilibrium.comparisons
+    && m3data.equilibrium.comparisons.CO2_2X_vs_P0;
+  setSpan('m3-co2-dt', (m3co2 && Number.isFinite(m3co2.dGMT_K)) ? m3co2.dGMT_K : null, 'K');
 
   // --- M0 ---
   const m0_manifests = [get(0), get(1), get(2)];
@@ -317,7 +331,8 @@ async function initPage() {
   injectDisc('#m0-diskussion', discussionM0(M));
   injectDisc('#m1-diskussion', discussionM1(M));
   injectDisc('#m2-diskussion', discussionM2(M));
-  injectDisc('#querschnitt', discussionCross(M));
+  injectDisc('#m3-diskussion', discussionM3(m3data));
+  injectDisc('#querschnitt', discussionCross(M, m3data));
 
   // initial forest rendering (didaktik-aware)
   _renderAllForests(getMode());
