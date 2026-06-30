@@ -219,6 +219,14 @@ function buildLabM2(ctx) {
   return frag;
 }
 
+function buildLabM3(ctx) {
+  let frag = `<p class="expert-only">Die Fläche ist die Response-Surface aus dem 12-Punkte-Screening: ΔT = a·ln(CO₂-Faktor) + b·(Solar−1) + c (r² ≈ 0,999, rein explorativ — kein P1, kein trainiertes Surrogat). Die cyan Linie ist der Ort, an dem sich CO₂-Erwärmung und Solar-Abkühlung exakt aufheben (ΔT = 0); der senkrechte Marker ist deine aktuelle CO₂-Wahl. Liegt deine Solar-Skalierung über der Linie, dominiert die Erwärmung, darunter die Abkühlung. Entscheidend: Am Kompensationspunkt ist die Temperatur fast zurückgesetzt, der Niederschlag aber bleibt verschoben.</p>`;
+  frag += `<p class="simple-only">Die Linie zeigt, bei welcher Sonnenstärke sich mehr CO₂ und eine schwächere Sonne genau ausgleichen — dann bleibt die Durchschnittstemperatur fast unverändert. Der senkrechte Strich ist deine CO₂-Einstellung. Wichtig: Selbst wenn die Temperatur ausgeglichen ist, ändert sich der Niederschlag — das siehst du an den Zahlen rechts.</p>`;
+  frag += `<p class="reading-caution expert-only"><b>Achtung:</b> Eine explorative Gleichgewichts-Fläche eines einzelnen 3D-Modells (ExoPlaSim T21), keine Klimaprognose und kein Geoengineering-Modell. Die Solar-Skalierung ist ein idealisierter, global-uniformer Strahlungs-Proxy, kein echtes Aerosol-SRM.</p>`;
+  frag += `<p class="reading-caution simple-only">Achtung: Das ist eine schnelle Näherung aus einem einzelnen Modell, keine Vorhersage. Die „schwächere Sonne" steht stark vereinfacht für Geoengineering — sie ist kein echtes Aerosol-Modell.</p>`;
+  return frag;
+}
+
 // ---------------------------------------------------------------------------
 // generic fallback
 // ---------------------------------------------------------------------------
@@ -243,6 +251,7 @@ const BUILDERS = {
   labM0: buildLabM0,
   labM1: buildLabM1,
   labM2: buildLabM2,
+  labM3: buildLabM3,
 };
 
 const CHART_TYPES = Object.keys(BUILDERS).sort();

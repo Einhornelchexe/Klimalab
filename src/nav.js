@@ -5,6 +5,7 @@ const pageToHref = {
   m0: '/m0.html',
   m1: '/m1.html',
   m2: '/m2.html',
+  m3: '/m3.html',
   grundlagen: '/grundlagen.html',
   ergebnisse: '/ergebnisse.html',
   quellen: '/quellen.html',

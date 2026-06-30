@@ -10,6 +10,7 @@ export default defineConfig({
         m0: resolve(__dirname, 'm0.html'),
         m1: resolve(__dirname, 'm1.html'),
         m2: resolve(__dirname, 'm2.html'),
+        m3: resolve(__dirname, 'm3.html'),
         grundlagen: resolve(__dirname, 'grundlagen.html'),
         quellen: resolve(__dirname, 'quellen.html'),
         pools: resolve(__dirname, 'pools.html'),

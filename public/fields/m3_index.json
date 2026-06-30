@@ -1,0 +1,32 @@
+{
+  "fields": [
+    {
+      "id": "M3_P0_T",
+      "kind": "abs",
+      "unit": "degC",
+      "title": "P0-Kontrolllauf - Oberflaechentemperatur",
+      "window": "35-Jahr-Gleichgewicht, last10 (ExoPlaSim T21)"
+    },
+    {
+      "id": "M3_CO2_2X_dT",
+      "kind": "delta",
+      "unit": "K",
+      "title": "2xCO2 minus P0 - Temperaturaenderung",
+      "window": "20-Jahr-Pilotfenster, last10 (ExoPlaSim T21)"
+    },
+    {
+      "id": "M3_COMBINED_dT",
+      "kind": "delta",
+      "unit": "K",
+      "title": "2xCO2 + Solar 0.98 minus P0 - Temperaturaenderung",
+      "window": "20-Jahr-Pilotfenster, last10 (ExoPlaSim T21)"
+    },
+    {
+      "id": "M3_COMBINED_dPr",
+      "kind": "delta",
+      "unit": "mm/day",
+      "title": "2xCO2 + Solar 0.98 minus P0 - Niederschlagsaenderung",
+      "window": "20-Jahr-Pilotfenster, last10 (ExoPlaSim T21)"
+    }
+  ]
+}

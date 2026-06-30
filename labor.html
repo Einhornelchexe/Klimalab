@@ -97,6 +97,7 @@
         <a href="/m0.html">M0</a>
         <a href="/m1.html">M1</a>
         <a href="/m2.html">M2</a>
+        <a href="/m3.html">M3</a>
         <a href="/grundlagen.html">Die Grundlagen</a>
       </div>
     </nav>
@@ -180,6 +181,27 @@
         </div>
       </section>
 
+      <section class="lab-section" id="lab-m3">
+        <div class="wrap">
+          <div class="eyebrow">§ M3 · ExoPlaSim-Response-Surface (3D-Kontrast)</div>
+          <h2>M3 — die <em>Kompensation</em> als Regler.</h2>
+          <p class="body expert-only">Das volle 3D-GCM (ExoPlaSim T21, ~1,8 h pro 35-Jahre-Lauf) kann nicht live im Browser rechnen. Stattdessen wertet das Labor die <b>Response-Surface</b> aus dem 12-Punkte-Screening aus — eine bilineare Fläche, die das Gleichgewichtsverhalten sehr genau trifft (r² ≈ 0,999): ΔT = a·ln(CO₂-Faktor) + b·(Solar−1) + c, analog für den Niederschlag. Schiebe CO₂-Faktor und Solar-Skalierung; rechts erscheint sofort ΔT, die Niederschlagsänderung und die <b>Solar-Skalierung, die deine CO₂-Wahl exakt kompensiert</b>.</p>
+          <p class="body simple-only">Das große 3D-Modell M3 braucht fast zwei Stunden pro Lauf — viel zu langsam fürs Live-Rechnen. Darum nutzt das Labor hier eine schnelle Formel, die aus zwölf echten Läufen abgeleitet wurde und das Gleichgewicht sehr genau trifft. Schiebe an CO₂ und Sonne: Du siehst sofort, wie sich Temperatur und Niederschlag ändern — und bei welcher Sonnenstärke sich die CO₂-Erwärmung genau aufhebt.</p>
+          <div class="lab-grid">
+            <div>
+              <div class="panel"><div class="ph">Regler · M3-Response-Surface</div><div id="m3-controls"></div></div>
+            </div>
+            <div>
+              <div class="plotwrap"><svg id="m3-plot" viewBox="0 0 760 340" preserveAspectRatio="xMidYMid meet"></svg></div>
+              <div class="plot-cap">Kompensationslinie ΔT = 0 im Raum CO₂-Faktor × Solar-Skalierung · der senkrechte Marker ist deine aktuelle CO₂-Wahl · Live-Auswertung der Screening-Fläche, keine Klimaprognose.</div>
+              <div class="readouts" id="m3-readouts"></div>
+              <div class="lab-note" id="m3-comp-note"></div>
+              <details class="lesehilfe"><summary>So liest du diese Fläche</summary><div id="m3-lese"></div></details>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="lab-section">
         <div class="wrap">
           <div class="disclaimer">◇ Alle Kurven und Zahlen hier sind <b>Live-Modellausgaben</b> der vereinfachten Modelle M0/M1 — keine Klimaprognose. Der entsperrte Stresstest-Bereich (P2) enthält bewusst extreme Werte und ist kein realistisches Szenario.</div>
@@ -199,6 +221,7 @@
         <p><b>M0</b> · 0D-Feedback-EBM</p>
         <p><b>M1</b> · 1D-latitudinales EBM</p>
         <p><b>M2</b> · TransEBM v1.0</p>
+        <p><b>M3</b> · ExoPlaSim T21 (3D-Kontrast)</p>
       </div>
       <div class="col">
         <h6>Räume</h6>
@@ -209,7 +232,7 @@
       <div class="col">
         <h6>Stand</h6>
         <p>v 0.4 · 15. Mai 2026</p>
-        <p>Labor · M0 + M1 + M2 live</p>
+        <p>Labor · M0 + M1 + M2 + M3 live</p>
         <p style="color: var(--ember);">◇ keine Klimaprognose</p>
       </div>
     </footer>

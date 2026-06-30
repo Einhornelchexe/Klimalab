@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <script>
+    (function() {
+      var mode = 'expert';
+      try { mode = localStorage.getItem('zqs-didaktik') || 'expert'; } catch(e) {}
+      if (mode !== 'expert' && mode !== 'simple') mode = 'expert';
+      document.documentElement.dataset.didaktik = mode;
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klimalabor — M3 - 3D-Kontrast (ExoPlaSim)</title>
+  <meta name="description" content="M3 ist ein optionales 3D-Kontrastmodul auf Basis von ExoPlaSim. CO2-Verdopplung und Solar-Reduktion heben sich in der Globaltemperatur fast auf — der Klimazustand bleibt ein anderer." />
+  <meta property="og:title" content="Klimalabor — M3 - 3D-Kontrast (ExoPlaSim)" />
+  <meta property="og:description" content="Gleiche globale Mitteltemperatur, anderer Klimazustand: das 3D-Kontrastmodul M3 mit echten Messfeldern, Response-Surface und einem Klima-Engineering-Szenario." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://klimalabor.rholabs.de/m3.html" />
+  <meta property="og:image" content="https://klimalabor.rholabs.de/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/theme.css">
+  <style>
+    :root {
+      --night:    oklch(0.16 0.035 250);
+      --night-2:  oklch(0.20 0.045 250);
+      --night-3:  oklch(0.26 0.045 250);
+      --paper:    oklch(0.96 0.015 80);
+      --paper-2:  oklch(0.82 0.020 80);
+      --mute:     oklch(0.65 0.025 240);
+      --mute-2:   oklch(0.50 0.030 240);
+      --ember:    oklch(0.72 0.18 50);
+      --ember-2:  oklch(0.58 0.20 30);
+      --cyan:     oklch(0.78 0.13 220);
+      --mint:     oklch(0.80 0.10 160);
+      --violet:   oklch(0.66 0.16 290);
+      --rose:     oklch(0.74 0.19 355);
+      --rule:     oklch(0.36 0.04 250);
+      --rule-soft: oklch(0.30 0.035 250);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--night); color: var(--paper); }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .sans { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .shell { position: relative; z-index: 5; }
+    .wrap  { max-width: 1280px; margin: 0 auto; padding: 0 56px; }
+    .wrap.wide { max-width: 1440px; }
+    .wrap.narrow { max-width: 900px; }
+
+    section.hero { padding: 160px 56px 80px; position: relative; }
+    .hero .stamp { display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 14px 6px 10px; border: 1px solid oklch(0.45 0.05 250 / 0.5);
+      border-radius: 100px; font-family: 'IBM Plex Sans', sans-serif; font-size: 11px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute);
+      background: oklch(0.20 0.04 250 / 0.4); backdrop-filter: blur(6px);
+      margin-bottom: 32px; width: max-content; max-width: 100%; }
+    .hero .stamp .pulse { width: 8px; height: 8px; border-radius: 50%;
+      background: var(--violet); box-shadow: 0 0 12px var(--violet);
+      animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.4); } }
+    .hero h1 { font-family: 'Source Serif 4', serif; font-weight: 300;
+      font-size: clamp(56px, 7.4vw, 116px); line-height: 0.94; letter-spacing: -0.024em;
+      margin: 0 0 30px; max-width: 17ch; text-wrap: balance; color: var(--paper); }
+    .hero h1 em { font-style: italic; font-weight: 300;
+      background: linear-gradient(135deg, var(--violet) 0%, oklch(0.74 0.15 280) 50%, var(--cyan) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 22px oklch(0.66 0.16 290 / 0.30)); }
+    .hero .lead { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: 21px;
+      line-height: 1.45; color: var(--paper-2); max-width: 64ch; text-wrap: pretty; margin: 0; }
+    .hero .lead em { color: var(--violet); font-style: italic; }
+    .hero .lead em.cyan { color: var(--cyan); }
+
+    .runinfo { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; max-width: 1100px; }
+    .runinfo .cell { padding-top: 18px; border-top: 1px solid var(--rule); min-width: 0; }
+    .runinfo .cell .k { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.18em; color: var(--mute); margin-bottom: 10px; }
+    .runinfo .cell .v { font-family: 'Source Serif 4', serif; font-weight: 300; font-style: italic;
+      font-size: clamp(24px, 2.5vw, 33px); line-height: 1; letter-spacing: -0.012em; color: var(--paper); white-space: nowrap; }
+    .runinfo .cell .v .u { font-style: normal; font-size: 0.48em; color: var(--mute); margin-left: 6px; letter-spacing: 0.02em; }
+    .runinfo .cell .n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--violet); margin-top: 8px; letter-spacing: 0.04em; }
+
+    section.block { padding: 110px 0 90px; position: relative; }
+    .eyebrow { font-family: 'IBM Plex Sans', sans-serif; text-transform: uppercase;
+      letter-spacing: 0.22em; font-size: 10.5px; font-weight: 500; color: var(--mute);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+    .eyebrow .n { font-family: 'JetBrains Mono', monospace; color: var(--violet); }
+    .eyebrow .ln { flex: 1; height: 1px;
+      background: linear-gradient(to right, var(--rule), transparent); max-width: 220px; }
+    h2.head { font-family: 'Source Serif 4', serif; font-weight: 300;
+      font-size: clamp(36px, 4.2vw, 58px); line-height: 1.05; letter-spacing: -0.018em;
+      margin: 0 0 28px; max-width: 22ch; text-wrap: balance; color: var(--paper); }
+    h2.head em { font-style: italic; color: var(--violet); }
+    h2.head em.ember { color: var(--ember); }
+    h2.head em.cyan { color: var(--cyan); }
+    h2.head em.mint { color: var(--mint); }
+    h2.head em.rose { color: var(--rose); }
+    p.body { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: 19px;
+      line-height: 1.55; color: var(--paper-2); max-width: 64ch; text-wrap: pretty; margin: 0 0 22px; }
+    p.body b { color: var(--paper); font-weight: 500; }
+    p.body em { color: var(--violet); font-style: italic; }
+    p.body em.ember { color: var(--ember); }
+    p.body em.cyan { color: var(--cyan); }
+    p.body em.rose { color: var(--rose); }
+    p.body em.mint { color: var(--mint); }
+
+    .panel { border: 1px solid var(--rule); border-radius: 10px;
+      background: oklch(0.18 0.04 250 / 0.65); backdrop-filter: blur(10px);
+      padding: 28px 32px 22px; position: relative; overflow: hidden; }
+    .panel::before { content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 80% 10%, oklch(0.55 0.16 290 / 0.08), transparent 60%);
+      pointer-events: none; }
+    .panel.large { padding: 32px 36px 24px; }
+    .panel .ph { display: flex; gap: 22px; row-gap: 14px; flex-wrap: wrap; align-items: flex-end;
+      justify-content: space-between; margin-bottom: 18px; position: relative; }
+    .panel .ph .l { font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5px;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); }
+    .panel .ph .t { font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: clamp(20px, 1.7vw, 24px); color: var(--paper); margin-top: 4px; line-height: 1.18; letter-spacing: -0.01em; }
+    .panel .ph .meta { display: flex; gap: 22px; row-gap: 12px; flex-wrap: wrap; justify-content: flex-end;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--mute); align-items: flex-end; }
+    .panel .ph .meta b { display: block; font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: 19px; color: var(--paper); margin-top: 4px; font-weight: 300; }
+    .panel .ph .meta b.cyan { color: var(--cyan); }
+    .panel .ph .meta b.ember { color: var(--ember); }
+    .panel .ph .meta b.violet { color: var(--violet); }
+    .panel .ph .meta b.mint { color: var(--mint); }
+    .panel .ph .meta small { font-family: 'IBM Plex Sans', sans-serif; font-size: 9.5px;
+      text-transform: uppercase; letter-spacing: 0.14em; color: var(--mute-2); }
+    .panel svg { width: 100%; display: block; }
+    .panel .cap { margin-top: 18px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px;
+      line-height: 1.65; color: var(--paper-2); max-width: 92ch; font-weight: 300; position: relative; }
+    .panel .cap b { color: var(--paper); font-weight: 500; }
+    .panel .cap em { color: var(--violet); font-style: italic; }
+    .panel .cap em.cyan { color: var(--cyan); font-style: italic; }
+    .panel .cap em.ember { color: var(--ember); font-style: italic; }
+    .panel .cap em.rose { color: var(--rose); font-style: italic; }
+    .panel .cap em.mint { color: var(--mint); font-style: italic; }
+    .panel .legend { display: flex; gap: 22px; margin-top: 16px; flex-wrap: wrap;
+      font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; color: var(--mute); }
+    .panel .legend .item { display: flex; align-items: center; gap: 8px; }
+    .panel .legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .panel .legend .ln { width: 18px; height: 2px; }
+    .panel .legend .diam { width: 10px; height: 10px; transform: rotate(45deg); }
+
+    .diag-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; margin-top: 24px; }
+    .diag-card { border: 1px solid var(--rule); border-radius: 10px;
+      background: oklch(0.18 0.04 250 / 0.55); padding: 20px 22px 16px; }
+    .diag-card .l { font-family: 'IBM Plex Sans'; font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+    .diag-card .t { font-family: 'Source Serif 4'; font-style: italic; font-size: 20px;
+      color: var(--paper); line-height: 1.2; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .diag-card .t em { color: var(--violet); }
+    .diag-card .t em.cyan { color: var(--cyan); }
+    .diag-card .t em.ember { color: var(--ember); }
+    .diag-card .v { font-family: 'Source Serif 4'; font-style: italic; font-weight: 300;
+      font-size: 32px; color: var(--paper); margin-top: 4px; letter-spacing: -0.012em; }
+    .diag-card .v .u { font-size: 0.5em; font-style: normal; color: var(--mute); margin-left: 6px; }
+    .diag-card .sub { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--mute); margin-top: 6px; }
+    .diag-card .desc { font-family: 'IBM Plex Sans'; font-size: 12px; color: var(--paper-2); line-height: 1.55;
+      margin-top: 10px; font-weight: 300; }
+    .diag-card .desc b { color: var(--paper); font-weight: 500; }
+
+    .take { margin-top: 50px; padding: 28px 32px; border-radius: 10px;
+      background: oklch(0.22 0.06 290 / 0.18); border: 1px solid oklch(0.50 0.12 290 / 0.45);
+      display: grid; grid-template-columns: 60px 1fr; gap: 22px; align-items: center;
+      backdrop-filter: blur(8px); }
+    .take .icon { font-family: 'Source Serif 4', serif; font-style: italic;
+      font-size: 38px; color: var(--violet); text-align: center; line-height: 1; }
+    .take .t { font-family: 'Source Serif 4', serif; font-size: 19px; color: var(--paper);
+      line-height: 1.45; margin: 0; }
+    .take .t b { color: oklch(0.82 0.14 290); font-weight: 500; }
+    .take .t em { font-style: italic; color: var(--mint); }
+    .take .t small { display: block; font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px;
+      color: var(--paper-2); font-weight: 300; margin-top: 10px; line-height: 1.6; }
+
+    .close-block { text-align: center; padding: 160px 56px 100px; position: relative; }
+    .close-block .sig { font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.24em; text-transform: uppercase; color: var(--mute); }
+    .close-block .sig::before, .close-block .sig::after { content: "—"; margin: 0 14px; opacity: 0.4; }
+    .close-block h2 { font-family: 'Source Serif 4', serif; font-weight: 300; font-style: italic;
+      font-size: clamp(30px, 3.6vw, 52px); line-height: 1.15; max-width: 26ch;
+      margin: 28px auto 28px; color: var(--paper); text-wrap: balance; letter-spacing: -0.014em; }
+    .close-block h2 em { background: linear-gradient(135deg, var(--violet) 0%, var(--cyan) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .close-block p { font-family: 'IBM Plex Sans', sans-serif; font-size: 13.5px;
+      color: var(--mute); max-width: 62ch; margin: 0 auto; font-weight: 300; line-height: 1.7; }
+
+    .grid-viz { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+    .grid-viz .scale { display: grid; grid-template-columns: 150px 1fr 110px; gap: 14px; align-items: center; }
+    .grid-viz .scale .label { font-family: 'IBM Plex Sans'; font-size: 11.5px; color: var(--paper-2); }
+    .grid-viz .scale .label b { display: block; font-family: 'Source Serif 4'; font-style: italic; font-size: 18px; color: var(--paper); margin-top: 2px; }
+    .grid-viz .scale .bar { position: relative; height: 28px; border-radius: 4px;
+      background: oklch(0.20 0.04 250); overflow: hidden; border: 1px solid var(--rule); }
+    .grid-viz .scale .bar .dots { position: absolute; inset: 0; display: flex; align-items: center; }
+    .grid-viz .scale .bar .dots .d { flex: 1; height: 16px; border-right: 1px solid oklch(0.32 0.04 250 / 0.55); }
+    .grid-viz .scale .num { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--violet); text-align: right; }
+
+    /* ---- M3-specific components ---- */
+    .windowtag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+      letter-spacing: 0.06em; color: var(--mute); border: 1px solid var(--rule-soft); border-radius: 4px;
+      padding: 2px 7px; margin-left: 4px; }
+    .two-col { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; margin-top: 24px; align-items: start; }
+    .maps2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+    .fieldview { position: relative; }
+    .fieldview .fc-wrap { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); background: var(--night-2); }
+    .fieldview canvas { width: 100%; display: block; image-rendering: auto; }
+    .fieldview .fc-controls { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .fieldview select { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 5px 9px;
+      background: var(--night); color: var(--paper); border: 1px solid var(--rule); border-radius: 5px; }
+    .cbar { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--mute); }
+    .cbar .ramp { width: 120px; height: 10px; border-radius: 3px; border: 1px solid var(--rule-soft); }
+    .surf-wrap { position: relative; }
+    .heatcell-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+    .srcgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .srcitem { border: 1px solid var(--rule); border-radius: 9px; background: oklch(0.18 0.04 250 / 0.5);
+      padding: 16px 18px; }
+    .srcitem .tag { font-family: 'IBM Plex Sans', sans-serif; font-size: 9px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--violet); }
+    .srcitem .ttl { font-family: 'Source Serif 4', serif; font-style: italic; font-size: 17px; color: var(--paper);
+      margin: 6px 0 6px; line-height: 1.3; }
+    .srcitem .au { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: var(--paper-2); font-weight: 300; line-height: 1.5; }
+    .srcitem .doi { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--cyan); margin-top: 8px; word-break: break-all; }
+    .srcitem a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid oklch(0.55 0.10 220 / 0.4); }
+    .srcitem a:hover { color: var(--paper); }
+    .scenario { margin-top: 26px; padding: 26px 30px; border-radius: 10px;
+      background: oklch(0.22 0.05 200 / 0.16); border: 1px solid oklch(0.50 0.10 220 / 0.42); backdrop-filter: blur(8px); }
+    .scenario .h { font-family: 'IBM Plex Sans', sans-serif; font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
+    .scenario p { font-family: 'Source Serif 4', serif; font-weight: 300; font-size: 17px; color: var(--paper-2);
+      line-height: 1.6; margin: 0 0 14px; max-width: 80ch; }
+    .scenario p:last-child { margin-bottom: 0; }
+    .scenario p b { color: var(--paper); font-weight: 500; }
+    .scenario p em { color: var(--cyan); font-style: italic; }
+
+    @media (max-width: 1200px) {
+      .panel { padding: 22px 22px 18px; }
+      .diag-row { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .maps2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+      .runinfo { grid-template-columns: repeat(2, 1fr); }
+      .srcgrid { grid-template-columns: 1fr; }
+      .wrap, nav.top, section.hero { padding-left: 22px; padding-right: 22px; }
+      nav.top .links a { display: none; }
+      nav.top .links a.cur { display: inline; }
+    }
+  </style>
+</head>
+<body data-page="m3">
+
+  <div class="atmos">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+  <canvas class="flow" id="flow"></canvas>
+  <div class="grain"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <nav class="top">
+      <div class="brand">
+        <span class="m">K</span>
+        <span class="nm">Klimalabor <small>· Energiebilanz-Klimamodelle</small></span>
+      </div>
+      <div class="links">
+        <a href="/index.html">Überblick</a>
+        <a href="/m0.html">M0</a>
+        <a href="/m1.html">M1</a>
+        <a href="/m2.html">M2</a>
+        <a href="/m3.html">M3</a>
+        <a href="/grundlagen.html">Die Grundlagen</a>
+      </div>
+    </nav>
+
+    <main id="app">
+
+<section class="hero" id="overview">
+  <div class="wrap">
+    <span class="stamp"><span class="pulse"></span>M3 · ExoPlaSim T21 · 3D-Kontrast · optionales Modul · <span id="hero-date">2026-06-30</span></span>
+    <h1>Gleiche Temperatur, <em>anderes</em> Klima.</h1>
+    <p class="lead">M0, M1 und M2 rechnen vor allem mit <em class="cyan">Temperatur</em>. M3 ist ein dreidimensionales Klimamodell mittlerer Komplexität — <em>ExoPlaSim</em> — und macht sichtbar, was eine globale Mitteltemperatur verschweigt. Eine CO<sub>2</sub>-Verdopplung erwärmt das Modell um rund 5 K; eine kleine Reduktion der Sonneneinstrahlung kühlt es um denselben Betrag. Zusammen heben sie sich in der Globaltemperatur fast vollständig auf — doch der <em>Klimazustand</em> darunter ist nicht derselbe. Diese Seite zeigt das mit echten Messfeldern, einer Response-Surface und einem Klima-Engineering-Szenario.</p>
+
+    <div class="runinfo">
+      <div class="cell">
+        <div class="k">Auflösung</div>
+        <div class="v">T21<span class="u">· 32 × 64</span></div>
+        <div class="n">3D-GCM · 10 Schichten</div>
+      </div>
+      <div class="cell">
+        <div class="k">Laufzeit · Fenster</div>
+        <div class="v">35 J<span class="u">· last10</span></div>
+        <div class="n">Gleichgewichts-Standard</div>
+      </div>
+      <div class="cell">
+        <div class="k">Rechenweise</div>
+        <div class="v">seriell<span class="u">· ncpus=1</span></div>
+        <div class="n">≈ 1.85 h / Lauf</div>
+      </div>
+      <div class="cell">
+        <div class="k">Kernbefund</div>
+        <div class="v">Kompensation<span class="u">≠ Gleichheit</span></div>
+        <div class="n">Träger: Niederschlag + Eis</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §01 – Einordnung -->
+<section class="block" id="einordnung">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 01</span> Einordnung &middot; warum ein <em style="color:var(--paper);">drittes Dimension</em> dazukommt <span class="ln"></span></div>
+    <h2 class="head">M3 ist ein <em>Kontrast</em>, keine neue Wahrheitsebene.</h2>
+    <p class="body expert-only">Die Energiebilanz-Modelle der Pipeline — M0 (0D), M1 (1D) und M2 (2D) — sind das validierte Rückgrat des Projekts. Sie beantworten ihre Fragen sauber, aber sie rechnen im Kern mit <b>Temperatur</b>. Was sie strukturell nicht zeigen können: ob sich bei <em>gleicher</em> globaler Mitteltemperatur das übrige Klima verschiebt — der Niederschlag, das Meereis, die räumlichen Muster. Genau diese Lücke füllt M3.</p>
+    <p class="body expert-only">M3 nutzt <b>ExoPlaSim</b>, ein dreidimensionales Klimamodell mittlerer Komplexität (intermediate-complexity GCM). Es löst eine echte Atmosphärendynamik über Höhe, Breite und Länge — und liefert damit Felder, die ein gemitteltes Energiebilanzmodell nicht hat. Der Preis dafür ist Rechenzeit: ein einziger 35-Jahre-Lauf braucht seriell knapp zwei Stunden.</p>
+    <p class="body simple-only">Kurz gesagt: M0/M1/M2 sagen dir, <em>wie warm</em> es im Mittel wird. M3 sagt dir, <em>wie sich das Klima als Ganzes verschiebt</em> — auch dann, wenn die Durchschnittstemperatur gleich bleibt.</p>
+    <div class="take">
+      <div class="icon">◈</div>
+      <p class="t expert-only"><b>M3 steht neben der validierten Matrix, nicht darin.</b><small>Es hat kein literaturgestütztes Unsicherheitsband (kein belegtes P1), seine Szenarien haben Stress-/Szenariocharakter (P2), und es folgt einem anderen Modellparadigma. M3 ist Modellverhalten unter Annahmen — <em>keine Prognose</em>. Die validierte Hauptaussage des Projekts ruht weiter auf M0/M1/M2.</small></p>
+      <p class="t simple-only"><b>M3 steht neben den geprüften Modellen, nicht über ihnen.</b><small>Es hat kein abgesichertes Unsicherheitsband, seine Szenarien sind bewusste Stresstests, und es rechnet nach einem anderen Prinzip. M3 zeigt Modellverhalten unter Annahmen — <em>keine Vorhersage</em>. Die gesicherte Hauptaussage des Projekts ruht weiter auf M0/M1/M2.</small></p>
+    </div>
+  </div>
+</section>
+
+<!-- §02 – Modellhierarchie -->
+<section class="block" id="hierarchie">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 02</span> Modellhierarchie &middot; vom Punkt zum <em style="color:var(--paper);">Volumen</em> <span class="ln"></span></div>
+    <h2 class="head">M0 ein Punkt, M1 eine Linie, M2 eine Fläche — M3 ein <em class="cyan">Volumen</em>.</h2>
+    <p class="body expert-only">Die ZQS-Modelle bilden eine Treppe wachsender Auflösung. Jede Stufe fügt eine Dimension und damit eine neue Klasse von Fragen hinzu. M3 ist die optionale 3D-Spitze: ExoPlaSim löst die Atmosphäre nicht nur über die Erdoberfläche, sondern auch vertikal über zehn Schichten.</p>
+    <p class="body simple-only">Stell dir eine Treppe vor: ein Punkt, eine Linie, eine Landkarte, schließlich ein dreidimensionaler Körper mit Höhe. Jede Stufe sieht etwas, das die vorige nicht sehen konnte.</p>
+    <div class="grid-viz" style="margin-top: 22px;">
+      <div class="scale">
+        <div class="label">M0 · 0D<b>1 Punkt</b></div>
+        <div class="bar"><div class="dots"></div></div>
+        <div class="num">N = 1</div>
+      </div>
+      <div class="scale">
+        <div class="label">M1 · 1D<b>Breitenringe</b></div>
+        <div class="bar"><div class="dots" data-dots="65"></div></div>
+        <div class="num">N_φ = 65</div>
+      </div>
+      <div class="scale">
+        <div class="label">M2 · 2D<b>Breite × Länge</b></div>
+        <div class="bar"><div class="dots" data-dots="64"></div></div>
+        <div class="num">2D-Gitter</div>
+      </div>
+      <div class="scale">
+        <div class="label">M3 · 3D<b>+ Höhe (10 Schichten)</b></div>
+        <div class="bar"><div class="dots" data-dots="64"></div></div>
+        <div class="num">32 × 64 × 10</div>
+      </div>
+    </div>
+    <p class="body expert-only" style="margin-top:28px;">In M3 ist die Temperatur nur noch <em>eine</em> von vielen Diagnostik-Größen. Daneben stehen Niederschlag, Meereisbedeckung, der Äquator-Pol-Gradient und die Strahlungsbilanz am Oberrand der Atmosphäre — alle aus dem vollen 3D-Feld abgeleitet. Erst diese Vielfalt erlaubt die zentrale Beobachtung der Seite.</p>
+    <p class="body simple-only" style="margin-top:28px;">In M3 zählt nicht mehr nur die Temperatur. Das Modell liefert auch Niederschlag, Meereis und Muster über die ganze Erde — und genau diese Vielfalt führt zur Hauptbeobachtung dieser Seite.</p>
+  </div>
+</section>
+
+<!-- §03 – Methodik -->
+<section class="block" id="methodik">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 03</span> Methodik &middot; ein eingefrorener <em style="color:var(--paper);">Standard</em> <span class="ln"></span></div>
+    <h2 class="head">Sauberer Standard, damit Läufe <em>vergleichbar</em> sind.</h2>
+    <p class="body expert-only">Alle produktiven M3-Läufe verwenden dieselbe Konfiguration: ExoPlaSim in <b>T21</b> (32 × 64 Gitterpunkte), zehn atmosphärische Schichten, <b>35 Modelljahre</b> Laufzeit, ausgewertet über die <b>letzten zehn Jahre</b>. Diese Wahl ist geprüft: Bei 20 Jahren ist das Kontrollklima noch nicht vollständig eingeschwungen, bei 35 Jahren schon. Das Zehn-Jahres-Fenster erwies sich gegenüber einem Zwanzig-Jahres-Fenster als robust (Hauptsignal-Drift unter 0.1 K).</p>
+    <p class="body expert-only">Zwei Antriebe werden genutzt: eine <em class="ember">CO<sub>2</sub>-Verdopplung</em> über die Strahlungs-Namelist (300 → 600 ppmv) und eine Skalierung der Solarkonstante (<em class="cyan">solar_scale</em>) als idealisierter Strahlungsantrieb. Die Läufe sind seriell, da keine MPI-Umgebung verfügbar war; mehrere unabhängige Läufe werden als getrennte Prozesse parallel ausgeführt.</p>
+    <p class="body simple-only">Damit man Läufe fair vergleichen kann, läuft jeder M3-Lauf nach demselben Rezept: gleiche Auflösung, 35 Jahre lang, ausgewertet über die letzten zehn. Verändert wird nur das, was untersucht wird — mehr CO<sub>2</sub> oder eine etwas schwächere Sonne.</p>
+  </div>
+</section>
+
+<!-- §04 – Response Surface: 3D & Heatmap -->
+<section class="block" id="surface">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 04</span> CO<sub>2</sub>-Verdopplung &middot; <em style="color:var(--paper);">3D &amp; Heatmap</em> <span class="ln"></span></div>
+    <h2 class="head">Zwölf echte Läufe spannen eine <em class="ember">Antwortfläche</em> auf.</h2>
+    <p class="body expert-only">Ein Screening über zwölf Punkte im Raum aus <b>CO<sub>2</sub>-Faktor</b> und <b>Solar-Skalierung</b> zeichnet das Antwortverhalten nach. Jeder Punkt ist ein vollständiger, eigener ExoPlaSim-Lauf — keine Interpolation, keine Statistik. Aus diesen zwölf Messpunkten ergibt sich eine erstaunlich glatte, nahezu bilineare Fläche: rund <em class="ember">+5.1 K pro CO<sub>2</sub>-Verdopplung</em> und rund <em class="cyan">−2.7 K pro Prozent Solar-Reduktion</em>. Daraus folgt die Faustregel: eine Solar-Reduktion um 2 % entspricht etwa einer CO<sub>2</sub>-Verdopplung.</p>
+    <p class="body simple-only">Wir haben das Modell zwölf Mal gerechnet — mit unterschiedlich viel CO<sub>2</sub> und unterschiedlich starker Sonne. Trägt man die Ergebnisse auf, entsteht eine glatte Fläche: Mehr CO<sub>2</sub> hebt die Temperatur, eine schwächere Sonne senkt sie. Beide Effekte sind fast geradlinig — und heben sich an einer bestimmten Linie genau auf.</p>
+
+    <div class="two-col">
+      <div class="panel large">
+        <div class="ph">
+          <div>
+            <div class="l">FIG · M3/01 · Response-Surface ΔT<sub>glob</sub> (3D)</div>
+            <div class="t">ΔGMT über CO<sub>2</sub>-Faktor × Solar-Skalierung.</div>
+          </div>
+          <div class="meta">
+            <div>Fit-Güte<b class="violet">r² ≈ 0.999</b><small>12 Messpunkte</small></div>
+          </div>
+        </div>
+        <canvas id="m3-surface" width="760" height="520" style="width:100%; display:block;"></canvas>
+        <div class="legend">
+          <div class="item"><span class="diam" style="background: var(--ember);"></span> Messpunkt (echter Lauf)</div>
+          <div class="item"><span class="band" style="display:inline-block;width:18px;height:10px;background:linear-gradient(90deg,var(--cyan),var(--ember));opacity:0.6;"></span> bilineare Fit-Fläche</div>
+        </div>
+        <p class="cap expert-only"><b>Lesart.</b> Die Höhe (und Farbe) jedes Gitterpunkts ist die globale Temperaturänderung gegenüber dem Kontrolllauf P0. Die Fläche steigt mit CO<sub>2</sub> und fällt mit sinkender Solar-Skalierung. Wo sie die Nullebene schneidet, kompensieren sich beide Antriebe — das ist die <em class="cyan">Kompensationslinie</em>. Die Fläche ist <em>explorativ</em> (r² ≈ 0.999 über die zwölf Punkte), ausdrücklich <b>kein</b> trainiertes Surrogat und <b>kein</b> P1-Unsicherheitsmodell.</p>
+        <p class="cap simple-only"><b>So liest man's.</b> Höhe und Farbe zeigen, wie stark sich die Temperatur ändert. Nach hinten steigt das CO<sub>2</sub>, zur Seite ändert sich die Sonne. Wo die Fläche die Null-Ebene durchstößt, gleichen sich beide aus — die <em class="cyan">Kompensationslinie</em>. Die Fläche veranschaulicht nur die zwölf echten Läufe.</p>
+      </div>
+      <div class="panel large">
+        <div class="ph">
+          <div>
+            <div class="l">FIG · M3/02 · Heatmap ΔT<sub>glob</sub></div>
+            <div class="t">Dieselben Daten von oben gesehen.</div>
+          </div>
+        </div>
+        <svg id="m3-heat-gmt" viewBox="0 0 520 440"></svg>
+        <p class="cap expert-only"><b>Lesart.</b> Die Heatmap ist die Aufsicht auf dieselbe Fläche: warme Farben = Erwärmung, kalte = Abkühlung. Die zwölf realen Läufe sind als Punkte markiert; die gestrichelte Linie ist die <em class="cyan">Kompensationslinie</em> (ΔT = 0). Der Punkt bei <b>2×CO<sub>2</sub> + Solar 0.98</b> liegt fast genau darauf: ΔT ≈ <b>−0.22 K</b>.</p>
+        <p class="cap simple-only"><b>So liest man's.</b> Dieselbe Fläche von oben betrachtet: warme Farben heißt wärmer, kalte Farben kälter. Die Punkte sind die echten Läufe, die gestrichelte Linie markiert den Ausgleich. Beim Punkt <b>2×CO<sub>2</sub> mit etwas schwächerer Sonne</b> bleibt fast nichts übrig: ΔT ≈ <b>−0.22 K</b>.</p>
+      </div>
+    </div>
+
+    <div class="diag-row" style="margin-top:26px;">
+      <div class="diag-card">
+        <div class="l">CO<sub>2</sub>-Verdopplung · vs P0</div>
+        <div class="t">Erwärmung <em class="ember">ΔT</em></div>
+        <div class="v">+5.00<span class="u">K</span></div>
+        <div class="sub">polar_amp ≈ 1.88</div>
+        <div class="desc">2×CO<sub>2</sub> bei voller Sonne. Die Erwärmung ist <b>polverstärkt</b> — die Pole reagieren stärker als die Tropen.</div>
+      </div>
+      <div class="diag-card">
+        <div class="l">Solar −2 % · vs P0</div>
+        <div class="t">Abkühlung <em class="cyan">ΔT</em></div>
+        <div class="v">−5.34<span class="u">K</span></div>
+        <div class="sub">polar_amp ≈ 1.54</div>
+        <div class="desc">solar_scale = 0.98 bei normalem CO<sub>2</sub>. Eine 2-%-Reduktion kühlt etwa so stark, wie eine CO<sub>2</sub>-Verdopplung wärmt.</div>
+      </div>
+      <div class="diag-card">
+        <div class="l">Kombination · vs P0</div>
+        <div class="t">Rest <em>ΔT</em></div>
+        <div class="v">−0.22<span class="u">K</span></div>
+        <div class="sub">am Kompensationsknoten</div>
+        <div class="desc">2×CO<sub>2</sub> + Solar 0.98. Die globale Mitteltemperatur ist fast zurückgesetzt — <b>fast</b>, denn ein kleines reales Rest-Cooling bleibt (§ 06).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §05 – Echte Messfelder -->
+<section class="block" id="felder">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 05</span> Echte Messfelder &middot; <em style="color:var(--paper);">wo</em> die Erwärmung sitzt <span class="ln"></span></div>
+    <h2 class="head">Ein 3D-Modell liefert <em class="cyan">Karten</em>, keine Mittelwerte.</h2>
+    <p class="body expert-only">Die folgenden Felder sind echte ExoPlaSim-Ausgaben: die Klimatologie der bodennahen Lufttemperatur (<b>tas</b>), flächentreu gemittelt. Links das Kontrollklima P0 als absolute Temperatur — eine erkennbare Erde mit warmen Tropen und kalten Polen. Rechts die Temperatur<em>änderung</em> der CO<sub>2</sub>-Verdopplung: überall positiv, aber an den <em class="ember">Polen deutlich stärker</em> als in den Tropen. Das ist die Polar-Amplifikation als Karte, nicht als Zahl.</p>
+    <p class="body simple-only">Hier siehst du echte Modell-Landkarten. Links die normale Welt (warme Tropen, kalte Pole). Rechts, wo die CO<sub>2</sub>-Verdopplung wie stark erwärmt: überall, aber an den Polen am meisten.</p>
+
+    <div class="maps2">
+      <div class="panel">
+        <div class="ph"><div><div class="l">FIG · M3/03 · Interaktives Temperaturfeld</div><div class="t">tas-Klimatologie — umschaltbar.</div></div></div>
+        <div class="fieldview">
+          <div class="fc-wrap"><canvas id="m3-field-canvas" width="640" height="320"></canvas></div>
+          <div class="fc-controls">
+            <select id="m3-field-select" aria-label="Feld wählen"></select>
+            <span class="cbar"><span id="m3-cbar-lo">–</span><span class="ramp" id="m3-cbar-ramp"></span><span id="m3-cbar-hi">–</span><span id="m3-cbar-unit"></span></span>
+          </div>
+        </div>
+        <p class="cap expert-only" id="m3-field-cap"><b>Lesart.</b> Wähle ein Feld: das Kontrollklima (absolute Temperatur), die CO<sub>2</sub>-Erwärmung, den Kompensations-Rest oder die Niederschlagsverschiebung. Die Land-See-Kontur dient nur der Orientierung. <span class="windowtag" id="m3-field-window"></span></p>
+        <p class="cap simple-only"><b>So liest man's.</b> Such dir oben ein Feld aus: das normale Klima, die CO<sub>2</sub>-Erwärmung, den Rest nach dem Ausgleich oder die Niederschlagsverschiebung. Die dünne Linie zeigt nur, wo Land und Meer liegen.</p>
+      </div>
+      <div class="panel">
+        <div class="ph"><div><div class="l">FIG · M3/04 · Zonale Temperaturänderung</div><div class="t">ΔT gemittelt über alle Längen, je Breite.</div></div></div>
+        <svg id="m3-zonal" viewBox="0 0 600 420"></svg>
+        <p class="cap expert-only"><b>Lesart.</b> Jede Kurve ist die zonal gemittelte Temperaturänderung über die geographische Breite (35-Jahr-Gleichgewicht, last10). <em class="ember">2×CO<sub>2</sub></em> erwärmt überall, mit klaren Spitzen an den Polen (+10 … +11 K) gegenüber den Tropen (+3 K). <em class="cyan">Solar −2 %</em> spiegelt das als Abkühlung. Die <em>Kombination</em> bleibt nahe null — mit einer kleinen, aber kohärenten Reststruktur.</p>
+        <p class="cap simple-only"><b>So liest man's.</b> Jede Linie zeigt, wie stark sich die Temperatur auf jedem Breitengrad ändert. Mehr CO<sub>2</sub> (orange) erwärmt überall, an den Polen am meisten. Eine schwächere Sonne (blau) kühlt fast spiegelbildlich. Zusammen bleibt nahezu eine Nulllinie.</p>
+      </div>
+    </div>
+    <p class="body expert-only" style="margin-top:26px; font-size:14px; color:var(--mute);">Hinweis zur Methodik: Die <b>Skalar-Kennzahlen</b> dieser Seite (ΔT, polar_amp, S/N …) stammen aus dem kanonischen <b>35-Jahr-Gleichgewicht</b> (last10). Die absolute Kontrollkarte ist ebenfalls das 35-Jahr-Gleichgewicht; die <b>Differenzkarten</b> stammen aus dem konsistenten lokalen <b>20-Jahr-Pilotfenster</b> (die 35-Jahr-Störungsfelder liegen als Rohdaten außerhalb des Repos). Die räumliche <em>Struktur</em> ist fenster-robust; die absolute Magnitude im 20-Jahr-Fenster ist etwas kleiner als im Gleichgewicht.</p>
+    <p class="body simple-only" style="margin-top:26px; font-size:14px; color:var(--mute);">Kurz zur Methode: Die genauen Kennzahlen stammen aus dem langen 35-Jahr-Lauf. Die Karten der <em>Unterschiede</em> kommen aus einem etwas kürzeren Lauf — das Muster stimmt, die genaue Stärke ist dort etwas kleiner.</p>
+  </div>
+</section>
+
+<!-- §06 – Kompensation ≠ Gleichheit -->
+<section class="block" id="kompensation">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 06</span> Kompensation &middot; die <em style="color:var(--paper);">Pointe</em> des Moduls <span class="ln"></span></div>
+    <h2 class="head">Gleiche globale Mitteltemperatur ist <em class="rose">nicht</em> gleicher Klimazustand.</h2>
+    <p class="body expert-only">Das ist die didaktische Hauptaussage von M3. Die Kombination aus CO<sub>2</sub>-Verdopplung und 2-%-Solar-Reduktion setzt die globale Mitteltemperatur fast vollständig zurück (ΔT ≈ −0.22 K). Aber das Klima darunter ist verschoben: Der globale Niederschlag bleibt um etwa <em class="cyan">−0.05 mm/Tag</em> verändert, und die räumlichen Felder zeigen ein anderes Muster. Eine zurückgesetzte Temperatur bedeutet eben nicht denselben Zustand.</p>
+    <p class="body simple-only">Auch wenn die Durchschnittstemperatur fast wieder stimmt: Das Klima ist nicht dasselbe. Vor allem der Niederschlag verschiebt sich — und das bleibt messbar, selbst wenn das Thermometer im Mittel fast unverändert anzeigt.</p>
+
+    <div class="maps2">
+      <div class="panel">
+        <div class="ph"><div><div class="l">FIG · M3/05 · Kompensation — Temperatur-Rest</div><div class="t">2×CO<sub>2</sub> + Solar 0.98 minus P0.</div></div></div>
+        <img id="m3-map-cmb-dt" src="/figures/M3_COMBINED_dT.png" alt="Temperatur-Restfeld der Kompensation" style="width:100%; border-radius:8px; display:block; background:var(--night-2);">
+        <p class="cap expert-only">Die Temperaturänderung ist nahezu null und ohne klares Vorzeichenmuster — die Kompensation funktioniert in der Temperatur. <span class="windowtag">20-Jahr-Pilotfenster</span></p>
+        <p class="cap simple-only">Beim Temperatur-Rest ist fast nichts übrig — der Ausgleich klappt bei der Temperatur gut. <span class="windowtag">20-Jahr-Pilotfenster</span></p>
+      </div>
+      <div class="panel">
+        <div class="ph"><div><div class="l">FIG · M3/06 · Kompensation — Niederschlags-Rest</div><div class="t">Dasselbe Szenario, Niederschlag.</div></div></div>
+        <img id="m3-map-cmb-dpr" src="/figures/M3_COMBINED_dPr.png" alt="Niederschlags-Restfeld der Kompensation" style="width:100%; border-radius:8px; display:block; background:var(--night-2);">
+        <p class="cap expert-only">Der Niederschlag dagegen zeigt eine <em class="mint">kohärente räumliche Verschiebung</em> — der Träger des „gleiche Temperatur, anderer Zustand"-Befundes. <span class="windowtag">20-Jahr-Pilotfenster</span></p>
+        <p class="cap simple-only">Beim Niederschlag dagegen bleibt ein klares <em class="mint">Muster</em> übrig — genau das ist der Beleg: gleiche Temperatur heißt noch nicht gleiches Klima. <span class="windowtag">20-Jahr-Pilotfenster</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §07 – Ensemble -->
+<section class="block" id="ensemble">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 07</span> Ensemble &middot; was ist <em style="color:var(--paper);">robust</em>, was rauscht? <span class="ln"></span></div>
+    <h2 class="head">Ein kleines Ensemble trennt <em class="mint">Signal</em> von Rauschen.</h2>
+    <p class="body expert-only">Ist das Niederschlags-Residuum ein echtes Signal oder nur interne Modellschwankung? Um das zu prüfen, wurde der Kompensationsfall als kleines Ensemble gerechnet — drei Mitglieder je Gruppe, erzeugt über verschiedene Zufallssaaten. (Wichtig: bloße Wiederholungsläufe ohne geänderte Saat sind in ExoPlaSim bit-identisch und bilden <em>kein</em> Ensemble.) Das Verhältnis aus Signal und Rauschen trennt dann das Belastbare vom Zufall.</p>
+    <p class="body simple-only">Um sicher zu sein, dass ein Effekt echt ist und kein Zufall, haben wir das Szenario mehrfach mit leicht anderem Start gerechnet. Effekte, die jedes Mal auftauchen, sind verlässlich; Effekte, die wackeln, sind Rauschen.</p>
+
+    <div class="panel large" style="margin-top:22px;">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M3/07 · Signal-Rausch-Verhältnis</div>
+          <div class="t">Kompensationsfall (Combined) vs P0 · je Diagnostik.</div>
+        </div>
+        <div class="meta">
+          <div>Schwelle<b class="mint">S/N ≈ 2</b><small>darüber: belastbar</small></div>
+          <div>n<b>3 / Gruppe</b><small>nur qualitativ</small></div>
+        </div>
+      </div>
+      <svg id="m3-sn" viewBox="0 0 1200 384"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> <em class="mint">Niederschlag</em> (S/N ≈ 14) und Meereis (≈ 5.8) sind klar belastbar; das kleine Rest-Cooling der Temperatur (≈ 6.3) ebenfalls. Dagegen sind Äquator-Pol-Gradient, räumliche Varianz und Strahlungsbilanz mit S/N um 1 <em>nicht</em> von interner Variabilität zu unterscheiden — sie werden nicht interpretiert. Eine Kontrolle am großen CO<sub>2</sub>-Signal (S/N 20 … 100) zeigt: die Methode erkennt echte Signale sehr wohl; im Kompensationsfall sind die Mustergrößen also tatsächlich rauschdominiert.</p>
+      <p class="cap simple-only"><b>So liest man's.</b> Je länger der Balken, desto verlässlicher der Effekt. <em class="mint">Niederschlag</em> und Meereis (und das kleine Rest-Cooling) sind klar verlässlich. Die übrigen Größen sind zu klein, um sie vom Zufall zu trennen — sie werden bewusst nicht gedeutet. Am großen CO<sub>2</sub>-Effekt sieht man: Die Methode erkennt echte Signale sehr wohl.</p>
+    </div>
+    <div class="take">
+      <div class="icon">◆</div>
+      <p class="t expert-only"><b>Der Träger des Befundes ist die Hydrologie — Niederschlag und Meereis — nicht das Temperaturmuster.</b><small>Damit ist die „gleiche Temperatur ≠ gleicher Zustand"-Aussage nicht nur eine schöne Karte, sondern ein <em>robustes</em>, ensemble-geprüftes Ergebnis. Die räumlichen Temperatur-Muster im Kompensationsfall sind dagegen zu klein, um sie vom Rauschen zu trennen.</small></p>
+      <p class="t simple-only"><b>Getragen wird der Befund vom Wasserkreislauf — Niederschlag und Meereis — nicht vom Temperaturmuster.</b><small>Deshalb ist „gleiche Temperatur ≠ gleiches Klima" nicht nur eine schöne Karte, sondern ein mehrfach <em>geprüftes</em> Ergebnis. Die Temperatur-Muster selbst sind im Ausgleichsfall zu klein, um sie sicher vom Rauschen zu trennen.</small></p>
+    </div>
+  </div>
+</section>
+
+<!-- §08 – Klima-Engineering -->
+<section class="block" id="engineering">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 08</span> Klima-Engineering &middot; die Idee hinter der <em style="color:var(--paper);">Solar-Reduktion</em> <span class="ln"></span></div>
+    <h2 class="head">Was bedeutet es, die <em class="cyan">Sonne zu dimmen</em>?</h2>
+    <p class="body expert-only">Die Solar-Reduktion in M3 ist kein abstrakter Knopf — sie ist ein idealisiertes Modell für eine real diskutierte Idee: <b>Solar Radiation Management (SRM)</b>, das gezielte Abschwächen der einfallenden Sonnenstrahlung, um die CO<sub>2</sub>-Erwärmung zu überdecken. Der prominenteste Vorschlag ist die <b>stratosphärische Aerosol-Injektion</b>: feine reflektierende Schwefelpartikel in der oberen Atmosphäre, die einen Teil des Sonnenlichts zurückwerfen — nach dem Vorbild großer Vulkanausbrüche, die nachweislich global kühlen (Crutzen 2006).</p>
+    <p class="body simple-only">Die „schwächere Sonne" im Modell steht für eine echte Geoengineering-Idee: Man könnte winzige reflektierende Partikel in die hohe Atmosphäre bringen, die etwas Sonnenlicht zurückwerfen — so wie es ein großer Vulkanausbruch tut, der die Erde vorübergehend abkühlt. Damit ließe sich die CO<sub>2</sub>-Erwärmung theoretisch überdecken.</p>
+
+    <div class="scenario">
+      <div class="h">Das Szenario · und was unser Modell ehrlich kann</div>
+      <p><b>Die Idee.</b> Wenn das CO<sub>2</sub> schon hoch ist und schwer zu senken, könnte man die Erwärmung durch eine künstlich reduzierte Sonneneinstrahlung <em>maskieren</em>. In M3 sieht man, wie gut das im globalen Mittel funktioniert: eine 2-%-Reduktion gleicht eine CO<sub>2</sub>-Verdopplung in der Temperatur fast exakt aus.</p>
+      <p><b>Der Haken.</b> Genau hier setzt die Kernaussage an: Die Temperatur ist ausgeglichen, der Klimazustand nicht. Niederschlag und Meereis bleiben verschoben (§ 06/§ 07). Das deckt sich mit der Fachliteratur — SRM kann die Temperatur regeln, nicht aber alle Klimagrößen gleichzeitig auf den Ausgangszustand zurückbringen (National Academies 2021).</p>
+      <p class="expert-only"><b>Was M3 bewusst NICHT tut.</b> ExoPlaSim besitzt zwar ein Aerosolmodul, aber keine belegte Optik für stratosphärisches Sulfat. Ein „echter" SRM-Lauf hätte erfundene optische Parameter erfordert — das verstößt gegen die Projektregel, keine Werte zu erfinden. Deshalb bleibt <em>solar_scale</em> ein <b>transparenter, global-uniformer Strahlungs-Proxy</b>, ausdrücklich gekennzeichnet — und ausdrücklich <em>kein</em> realistisches Geoengineering-Modell. Echte SRM-Szenarien wären räumlich und saisonal strukturiert, mit eigenen Risiken für Ozonschicht, Niederschlagsmuster und Regionen.</p>
+      <p class="simple-only"><b>Was M3 bewusst NICHT tut.</b> Ein „echter" Aerosol-Eingriff bräuchte Materialwerte, die für das Modell nicht belegt sind — und erfundene Zahlen sind im Projekt verboten. Deshalb ist die „schwächere Sonne" hier nur ein ehrlich gekennzeichneter, gleichmäßiger Ersatzregler — ausdrücklich <em>kein</em> realistisches Geoengineering-Modell. Ein echter Eingriff wäre räumlich und über das Jahr ungleich verteilt, mit eigenen Risiken für Ozonschicht und Regenmuster.</p>
+    </div>
+    <p class="body expert-only" style="margin-top:26px;">Diese ehrliche Begrenzung ist selbst eine Lehre: Ein Modell darf eine Idee nur so weit darstellen, wie seine Bausteine es belegen. M3 zeigt das <em>Prinzip</em> der Kompensation und ihre Fragilität — nicht eine einsatzfähige Geoengineering-Prognose. Die nächste Sektion macht die Fragilität sichtbar.</p>
+    <p class="body simple-only" style="margin-top:26px;">Auch das ist eine Lehre: Ein Modell sollte eine Idee nur so weit zeigen, wie seine Bausteine es wirklich hergeben. M3 zeigt das <em>Prinzip</em> der Kompensation und wie zerbrechlich sie ist — keine fertige Geoengineering-Vorhersage. Die nächste Sektion macht diese Zerbrechlichkeit sichtbar.</p>
+  </div>
+</section>
+
+<!-- §09 – Termination Shock -->
+<section class="block" id="termination">
+  <div class="wrap wide">
+    <div class="eyebrow"><span class="n">§ 09</span> Termination-Shock &middot; was, wenn der Proxy <em style="color:var(--paper);">wegfällt</em>? <span class="ln"></span></div>
+    <h2 class="head">Eine kompensierte Temperatur ist <em class="rose">fragil</em>.</h2>
+    <p class="body expert-only">Ein idealisierter Stresstest: Nach 35 Jahren im kompensierten Zustand (2×CO<sub>2</sub> + Solar 0.98) wird die Solar-Reduktion <b>abrupt entfernt</b> — die Sonne kehrt auf 100 % zurück, das CO<sub>2</sub> bleibt verdoppelt. Das Modell läuft 20 weitere Jahre. Das Ergebnis: Die zuvor ausgeglichene Temperatur <em>schnappt nach oben</em>. Schon im ersten Jahr springt sie um <em class="ember">+0.71 K</em>, sie erwärmt sich mit rund +0.58 K/Jahr, und nach 20 Jahren sind etwa <b>98 %</b> der vollen CO<sub>2</sub>-Erwärmung wiedererlangt.</p>
+    <p class="body simple-only">Was passiert, wenn man die künstlich gedimmte Sonne plötzlich abschaltet, während das CO<sub>2</sub> hoch bleibt? Die mühsam ausgeglichene Temperatur springt rasch nach oben — innerhalb von 20 Jahren ist fast die volle CO<sub>2</sub>-Erwärmung wieder da. Die Kompensation war nur geliehen.</p>
+
+    <div class="panel large" style="margin-top:22px;">
+      <div class="ph">
+        <div>
+          <div class="l">FIG · M3/08 · Termination-Shock — Zeitreihe</div>
+          <div class="t">Globale Mitteltemperatur und Strahlungsbilanz um die Termination.</div>
+        </div>
+        <div class="meta">
+          <div>Sofort-Sprung<b class="ember">+0.71 K</b><small>erstes Jahr</small></div>
+          <div>nach 20 J<b class="violet">97.7 %</b><small>der CO<sub>2</sub>-Antwort</small></div>
+          <div>TOA-Sprung<b class="cyan">−0.33 → +3.64</b><small>W/m²</small></div>
+        </div>
+      </div>
+      <svg id="m3-termination" viewBox="0 0 1200 460"></svg>
+      <p class="cap expert-only"><b>Lesart.</b> Die durchgezogene Kurve ist die globale Mitteltemperatur, die zweite Achse zeigt die Strahlungsbilanz am Oberrand (TOA). Im kompensierten Gleichgewicht liegt die TOA-Bilanz nahe null; an der <em class="rose">Termination</em> springt sie abrupt auf +3.64 W/m² (Energieaufnahme, die die Erwärmung treibt) und relaxiert mit Annäherung an das neue Gleichgewicht zurück. Stützpunkte aus dem Bericht; die volle 55-Jahr-Reihe liegt als Rohdaten außerhalb des Repos. <em>Idealisierter 1-Jahr-Sprung, Toy-Szenario (P2)</em>.</p>
+      <p class="cap simple-only"><b>So liest man's.</b> Die orange Kurve ist die Temperatur, die blaue zeigt, ob die Erde im Gleichgewicht ist (Energiebilanz). Solange ausgeglichen wird, ist die Bilanz fast null. Im Moment des Abschaltens springt sie nach oben — die Erde nimmt Energie auf und erwärmt sich, bis ein neues Gleichgewicht erreicht ist. <em>Stark vereinfachter Test (P2).</em></p>
+    </div>
+    <p class="body expert-only" style="margin-top:26px;">Der Befund deckt sich mit der Termination-Shock-Literatur (Parker &amp; Irvine 2018): Wird ein kompensierender Strahlungsantrieb plötzlich beendet, während die Treibhausgase hoch bleiben, droht eine rasche, schwer beherrschbare Erwärmung. Didaktisch heißt das: Eine durch einen negativen Antrieb „kompensierte" Temperatur ist <b>kein stabiler Ersatz</b> für ein niedriges CO<sub>2</sub>-Niveau — sie ist an die Fortdauer des Antriebs gebunden. Dies ist ein Toy-Lauf, kein Termination-Risk- oder Governance-Modell; der abrupte Ein-Jahres-Sprung ist eine Idealisierung.</p>
+    <p class="body simple-only" style="margin-top:26px;">Das passt zur Fachliteratur: Schaltet man einen kühlenden Eingriff plötzlich ab, während das CO<sub>2</sub> hoch bleibt, drohen rasche Temperatursprünge. Eine so „ausgeglichene" Temperatur ist also <b>kein sicherer Ersatz</b> für wenig CO<sub>2</sub> — sie hält nur, solange der Eingriff läuft. (Vereinfachter Test, keine Prognose.)</p>
+  </div>
+</section>
+
+<!-- §10 – Grenzen -->
+<section class="block" id="grenzen">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 10</span> Grenzen &middot; was M3 <em style="color:var(--paper);">nicht</em> leistet <span class="ln"></span></div>
+    <h2 class="head">Ehrliche <em>Abgrenzung</em>.</h2>
+    <p class="body expert-only">Die Aussagekraft von M3 ist klar begrenzt. Es ist ein <b>einzelnes Modell</b> in einer <b>einzigen, groben Auflösung</b> (T21) mit je einer Realisierung pro Szenario (das Ensemble umfasst drei Mitglieder). Es gibt <b>kein literaturgestütztes Unsicherheitsband</b> (kein P1), kein Monte-Carlo-Sampling, kein vollständiges GCM-Ensemble. Ein echtes Aerosol-SRM ist nicht umgesetzt. Die <b>absoluten</b> Temperaturwerte sind grob; belastbar sind die <em>Differenzen</em> zwischen Szenarien, nicht die Absolutwerte. Transiente Raten — wie im Termination-Lauf — sind modell- und auflösungsabhängig.</p>
+    <p class="body simple-only">Wichtig: M3 ist ein einzelnes, grob aufgelöstes Modell. Es ist keine Vorhersage. Verlässlich sind die <em>Unterschiede</em> zwischen Szenarien (etwa: CO<sub>2</sub> wärmt die Pole stärker), nicht die genauen absoluten Werte. Und das Geoengineering ist nur stark vereinfacht dargestellt.</p>
+  </div>
+</section>
+
+<!-- §11 – Quellen -->
+<section class="block" id="quellen">
+  <div class="wrap">
+    <div class="eyebrow"><span class="n">§ 11</span> Quellen &middot; Modell &amp; <em style="color:var(--paper);">Klima-Engineering</em> <span class="ln"></span></div>
+    <h2 class="head">Belege im <em class="cyan">vorhandenen Stil</em>.</h2>
+    <p class="body">M3 nutzt ExoPlaSim/PlaSim als Modellbasis; die Klima-Engineering-Einordnung stützt sich auf die etablierte SRM-Fachliteratur. Die projektinternen M3-Protokolle dokumentieren jede Phase auditierbar.</p>
+    <div class="srcgrid">
+      <div class="srcitem">
+        <div class="tag">Modell · GCM</div>
+        <div class="ttl">Planet Simulator / ExoPlaSim</div>
+        <div class="au">Fraedrich et al. (2005), Meteorol. Z.; Paradise et al. (2022), ExoPlaSim, MNRAS — Klimamodell mittlerer Komplexität.</div>
+        <div class="doi">ExoPlaSim T21, 10 Schichten</div>
+      </div>
+      <div class="srcitem">
+        <div class="tag">SRM · Grundlage</div>
+        <div class="ttl">Albedo Enhancement by Stratospheric Sulfur Injections</div>
+        <div class="au">Crutzen, P. J. (2006). Climatic Change 77, 211–220.</div>
+        <div class="doi"><a href="https://doi.org/10.1007/s10584-006-9101-y" target="_blank" rel="noopener">10.1007/s10584-006-9101-y</a></div>
+      </div>
+      <div class="srcitem">
+        <div class="tag">SRM · Governance</div>
+        <div class="ttl">Reflecting Sunlight: Recommendations for Solar Geoengineering Research</div>
+        <div class="au">National Academies of Sciences, Engineering, and Medicine (2021). National Academies Press.</div>
+        <div class="doi"><a href="https://doi.org/10.17226/25762" target="_blank" rel="noopener">10.17226/25762</a></div>
+      </div>
+      <div class="srcitem">
+        <div class="tag">SRM · Termination</div>
+        <div class="ttl">The Risk of Termination Shock From Solar Geoengineering</div>
+        <div class="au">Parker, A. &amp; Irvine, P. J. (2018). Earth's Future 6, 456–467.</div>
+        <div class="doi"><a href="https://doi.org/10.1002/2017EF000735" target="_blank" rel="noopener">10.1002/2017EF000735</a></div>
+      </div>
+    </div>
+    <p class="body" style="margin-top:22px; font-size:14px; color:var(--mute);">Projektinterne Belege: <span class="mono">docs/M3_PROTOCOL_INDEX.md</span> (Audit-Trail aller Phasen), <span class="mono">docs/M3_SYNTHESIS_REPORT.md</span> (fachliche Synthese), <span class="mono">docs/M3_CLAIM_EVIDENCE_TABLE.md</span> (Beleg je Aussage), <span class="mono">docs/M3_AEROSOL_SRM_DECISION.md</span> (warum kein Fake-Aerosol-SRM). Alle Zahlen dieser Seite stammen aus den committeten M3-Ergebnis-JSONs (Response-Surface, Gleichgewichts-Vergleiche, Ensemble) bzw. dem Termination-Bericht.</p>
+  </div>
+</section>
+
+<section class="close-block">
+  <div class="wrap narrow">
+    <div class="sig">M3 · optionales 3D-Kontrastmodul</div>
+    <h2>Mehr Modellkomplexität zeigt: gleiche globale Mitteltemperatur ist nicht <em>gleicher Klimazustand</em>.</h2>
+    <p>Eine CO<sub>2</sub>-Verdopplung und eine Solar-Reduktion heben sich in der Globaltemperatur fast auf — der resultierende Zustand aber ist ein anderer, getragen vor allem von Niederschlag und Meereis. Und er ist fragil: Fällt der kompensierende Antrieb weg, schnappt das System in den vollen CO<sub>2</sub>-Zustand zurück. M3 bleibt ein optionaler, kontrastiver Zusatz — die validierte Aussage des Projekts ruht auf M0/M1/M2. Keine dieser Zahlen ist eine Klimaprognose.</p>
+  </div>
+</section>
+
+    </main>
+
+    <footer class="meta">
+      <div class="col">
+        <h6>Klimalabor</h6>
+        <p><b>Interaktive Energiebilanz-Modelle</b></p>
+        <p>Rho-Labs · Patrick Feix</p>
+        <p>Entstanden an der Leibniz Universität Hannover (ZQS · Schlüsselkompetenzen)</p>
+      </div>
+      <div class="col">
+        <h6>Modelle</h6>
+        <p><b>M0</b> · 0D-Feedback-EBM</p>
+        <p><b>M1</b> · 1D-latitudinales EBM</p>
+        <p><b>M2</b> · TransEBM v1.0</p>
+        <p><b>M3</b> · ExoPlaSim T21 (3D-Kontrast)</p>
+      </div>
+      <div class="col">
+        <h6>Räume</h6>
+        <p><b>P0</b> · Referenz</p>
+        <p><b>P1</b> · plausible Unsicherheit</p>
+        <p><b>P2</b> · Stress · keine Prognose</p>
+      </div>
+      <div class="col">
+        <h6>Stand</h6>
+        <p>M3 · ExoPlaSim 3.4.2</p>
+        <p>35 J / last10 · T21</p>
+        <p style="color: var(--violet);">◈ optionales Kontrastmodul</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/src/page-m3.js"></script>
+</body>
+</html>

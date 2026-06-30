@@ -59,7 +59,21 @@ const M2_TARGETS = [
   { key: 'spatial_variance', label: 'σ² (räuml. Varianz)', unit: 'K²', dec: 0 },
 ];
 
-const m0v = {}, m1v = {}, m2z = {};
+// --- M3-Response-Surface. Das volle 3D-GCM (ExoPlaSim, ~1,8 h/Lauf) laeuft nicht live;
+// stattdessen die bilineare Screening-Flaeche (r² ≈ 0,999). Koeffizienten aus
+// results/M3_3d/screening/M3_SCREENING_CO2_SOLAR_V1/screening_summary.json ("fits"):
+// d = a·ln(CO₂-Faktor) + b·(Solar−1) + c. Baselines = P0-Kontrolle (35J/last10). ---
+const M3_PARAMS = [
+  { key: 'co2_mult', label: 'CO₂-Faktor', unit: '× (280 ppm)', src: 'M3-Screening (ExoPlaSim T21)', p0: 1, range: [0.5, 4], stress: [0.5, 4], step: 0.05, dec: 2 },
+  { key: 'solar_scale', label: 'Solar-Skalierung', unit: '–', src: 'M3-Screening (ExoPlaSim T21)', p0: 1, range: [0.96, 1.02], stress: [0.96, 1.02], step: 0.005, dec: 3 },
+];
+const M3_FIT = {
+  dGMT: { a: 7.390476169695016, b: 273.4507103672737, c: 0.14101490444028286 },
+  dprecip: { a: 0.4504585992822799, b: 18.308486393051407, c: 0.015920488121899723 },
+};
+const M3_BASE = { gmtK: 282.066, precip: 2.7557 };
+
+const m0v = {}, m1v = {}, m2z = {}, m3v = {};
 let m1Stress = false, m0Ramp = false;
 let M2_RANK = null, M2_MEAN = null, M2_OK = false;
 
@@ -306,6 +320,40 @@ function updateM2() {
 }
 
 // ---------------------------------------------------------------------------
+// M3 — ExoPlaSim-Response-Surface (Gleichgewichts-Fit, kein Live-GCM)
+// ---------------------------------------------------------------------------
+function predictM3() {
+  const L = Math.log(m3v.co2_mult), s = m3v.solar_scale - 1;
+  return {
+    dT: M3_FIT.dGMT.a * L + M3_FIT.dGMT.b * s + M3_FIT.dGMT.c,
+    dP: M3_FIT.dprecip.a * L + M3_FIT.dprecip.b * s + M3_FIT.dprecip.c,
+  };
+}
+function m3CompSolar(co2) { return 1 - (M3_FIT.dGMT.a * Math.log(co2) + M3_FIT.dGMT.c) / M3_FIT.dGMT.b; }
+function updateM3() {
+  const { dT, dP } = predictM3();
+  const compS = m3CompSolar(m3v.co2_mult);
+  setReadouts('m3-readouts', [
+    { k: 'ΔT_glob', v: fmt(dT, 2), u: 'K' },
+    { k: 'Δ Niederschlag', v: fmt(dP, 3), u: 'mm/Tag' },
+    { k: 'Kompensation bei Solar', v: fmt(compS, 3), u: '–' },
+    { k: 'T_glob (absolut)', v: fmt(M3_BASE.gmtK - 273.15 + dT, 2), u: '°C' },
+  ]);
+  const xs = [], ys = [];
+  for (let i = 0; i <= 60; i++) { const c = 0.5 + (4 - 0.5) * i / 60; xs.push(c); ys.push(m3CompSolar(c)); }
+  const plot = document.getElementById('m3-plot');
+  if (plot) drawCurve(plot, {
+    xMin: 0.5, xMax: 4, yMin: 0.955, yMax: 1.025,
+    series: [{ x: xs, y: ys, color: 'oklch(0.78 0.13 220)' }],
+    markers: [{ x: m3v.co2_mult, label: `ΔT ${dT >= 0 ? '+' : ''}${dT.toFixed(2)} K`, color: 'oklch(0.72 0.18 50)' }],
+    xLabel: 'CO₂-Faktor (× 280 ppm)', yLabel: 'Solar-Skalierung', zeroLine: false,
+    xTicks: [0.5, 1, 2, 3, 4], yTicks: [0.96, 0.98, 1.00, 1.02], xFmt: v => '×' + v, yFmt: v => v.toFixed(2),
+  });
+  const note = document.getElementById('m3-comp-note');
+  if (note) note.innerHTML = `Bei CO₂-Faktor ×${m3v.co2_mult.toFixed(2)} hebt eine Solar-Skalierung von <b>${compS.toFixed(3)}</b> die Erwärmung exakt auf (ΔT = 0). Aktuell: Solar ${m3v.solar_scale.toFixed(3)} → ΔT <b>${dT >= 0 ? '+' : ''}${dT.toFixed(2)} K</b>, Niederschlag ${dP >= 0 ? '+' : ''}${dP.toFixed(3)} mm/Tag. <b>Gleiche Temperatur heißt nicht gleicher Zustand</b> — der Niederschlag bleibt verschoben.`;
+}
+
+// ---------------------------------------------------------------------------
 // Presets (mit dem Solver verifizierte Werte)
 // ---------------------------------------------------------------------------
 const PRESETS = [
@@ -337,10 +385,12 @@ async function init() {
   M0_PARAMS.forEach(p => { m0v[p.key] = p.p0; });
   M1_PARAMS.forEach(p => { m1v[p.key] = p.p0; });
   M2_FEATURES.forEach(f => { m2z[f.key] = 0; });
+  M3_PARAMS.forEach(p => { m3v[p.key] = p.p0; });
 
   buildPresets();
   buildSliders('m0-controls', M0_PARAMS, m0v, false, updateM0);
   buildSliders('m1-controls', M1_PARAMS, m1v, m1Stress, updateM1);
+  buildSliders('m3-controls', M3_PARAMS, m3v, false, updateM3);
 
   const rampCb = document.getElementById('m0-ramp');
   if (rampCb) rampCb.addEventListener('change', () => { m0Ramp = rampCb.checked; updateM0(); });
@@ -350,9 +400,11 @@ async function init() {
   const m0Lese = document.getElementById('m0-lese'); if (m0Lese) m0Lese.innerHTML = getReadingHelp('labM0', {});
   const m1Lese = document.getElementById('m1-lese'); if (m1Lese) m1Lese.innerHTML = getReadingHelp('labM1', {});
   const m2Lese = document.getElementById('m2-lese'); if (m2Lese) m2Lese.innerHTML = getReadingHelp('labM2', { manifestId: 'M2_P1_broad' });
+  const m3Lese = document.getElementById('m3-lese'); if (m3Lese) m3Lese.innerHTML = getReadingHelp('labM3', {});
 
   updateM0();
   updateM1();
+  updateM3();
 
   await loadM2();
   const m2stub = document.getElementById('m2-stub');
