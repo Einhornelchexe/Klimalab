@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://klimalabor.rholabs.de/sitemap.xml
